@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Cláudia’s Home Library</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600&display=swap">
+<style>
+/* Design tokens: deep teal and sand, with orange as the single bright detail */
+:root{color-scheme:light;--bg:#f8f4ec;--surface:#fffdf9;--ink:#15292b;--muted:#5d6e6c;--line:#e8decd;--line-strong:#d6c8b0;--accent:#1d7a80;--pop:#ff6634;--good:#1d7a80;--bad:#c2402f;--wood:#c7a685;
+--serif:"Newsreader",Georgia,serif;--sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+--r:12px;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--sans);-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px 48px}
+button,input,select,textarea{font:inherit;color:var(--ink)}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+h1{font:600 clamp(1.85rem,8vw,2.25rem)/1.05 var(--serif);letter-spacing:-.015em;margin:0 0 6px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:28px 0 12px}
+.search{display:flex;gap:10px}.search input{flex:1;min-width:0;width:auto}
+.btn.add{flex:none;padding:0 16px;white-space:nowrap}
+.linkbtn{display:block;margin-top:8px;padding:0;border:0;background:none;color:var(--accent);font:inherit;text-decoration:underline}
+.muted,header p{color:var(--muted);margin:0}
+.small{font-size:.85rem}
+
+/* Tabs */
+.tabs{display:flex;gap:28px;border-bottom:1px solid var(--line-strong)}
+.tabs button{border:0;background:none;padding:12px 0;font-size:.78rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--pop)}
+
+/* Search bar and filters */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line)}
+input[type=search]{width:100%;font-size:1.05rem;padding:12px 14px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);-webkit-appearance:none;appearance:none}
+input[type=search]:focus{border-color:var(--accent);outline:0;box-shadow:0 0 0 3px rgba(33,130,136,.18)}
+.chips{display:flex;gap:8px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:6px 14px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);font-size:.92rem}
+.chip[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0 4px;color:var(--muted);font-size:.9rem}
+.seg{display:flex;border:1px solid var(--line-strong);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:5px 11px;font-size:.88rem}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+
+/* Room and shelf navigation, bookcase diagram */
+.chips.sub{margin-top:8px}.chips.sub .chip{font-size:.85rem;padding:4px 12px}
+.diagram{display:flex;flex-wrap:wrap;gap:20px;justify-content:center;padding:18px 0 4px}
+.case{width:min(100%,300px)}
+.frame{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:4px;padding:6px;border:6px solid var(--wood);border-radius:6px;background:var(--wood)}
+.frame[data-cols="2"] .shelf{min-height:84px}
+.shelf{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:46px;border:0;border-radius:3px;color:var(--ink);background:var(--c);box-shadow:inset 0 -3px 0 rgba(0,0,0,.14)}
+.shelf b{font:700 1.4rem/1 var(--serif)}.shelf span{font-size:.75rem;font-weight:600;opacity:.85}
+.shelf[aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+.topper{width:70%;margin:0 auto 8px;min-height:40px;flex-direction:row;gap:8px;border-radius:6px}
+.case-name{text-align:center;margin-top:8px;font-size:.9rem;color:var(--muted)}
+.meta{scroll-margin-top:170px}
+
+/* Book list */
+ul{list-style:none;margin:0;padding:0}
+.group{font-weight:600;font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:22px 0 8px}
+.row{display:flex;gap:14px;align-items:center;padding:11px 8px;margin:0 -8px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px;content-visibility:auto;contain-intrinsic-size:auto 78px}
+.row:hover{background:#edf5f1}
+.row::after{content:"\203A";margin-left:auto;color:var(--muted);font-size:1.5rem}
+.spine{flex:none;width:46px;height:56px;border-radius:5px 5px 3px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink);
+ background:linear-gradient(90deg,rgba(255,255,255,.2),transparent 35%),var(--c);box-shadow:inset 0 -4px 0 rgba(0,0,0,.2)}
+.spine b{font:700 1.5rem/1 var(--serif)}.spine b.wide{font-size:1rem}.spine small{font-size:.65rem;font-weight:600;opacity:.8;margin-top:2px}
+.title{font:600 1.08rem/1.25 var(--serif)}
+.empty{padding:40px 0;text-align:center;color:var(--muted)}
+footer{margin-top:56px}
+
+/* Details dialog */
+dialog{border:0;border-radius:18px 18px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));background:var(--surface);color:var(--ink);width:100%;max-width:680px;margin:auto auto 0;max-height:90vh;overflow:auto}
+dialog::backdrop{background:rgba(21,24,30,.45)}
+.dhead{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.dhead h2{font:600 1.45rem/1.2 var(--serif);margin:0 0 3px}
+dl{display:grid;grid-template-columns:112px 1fr;margin:0}
+dt,dd{margin:0;padding:9px 0;border-top:1px solid var(--line)}
+dt{color:var(--muted);font-size:.9rem}
+.acts{display:flex;gap:10px;margin-top:16px}
+.btn{flex:1;padding:12px;border-radius:8px;border:1px solid var(--line-strong);background:var(--surface)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn:disabled{opacity:.6}
+.bin{position:absolute;top:14px;right:14px;display:grid;place-items:center;width:40px;height:40px;border:1.5px solid var(--line);border-radius:50%;background:var(--surface);color:var(--bad)}
+.bin.armed{background:var(--bad);border-color:var(--bad);color:#fff}
+.bin:disabled{opacity:.6}
+.dhead{padding-right:48px}
+.field{display:block;margin:0 0 12px}.field span{display:block;font-size:.85rem;color:var(--muted);margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%;padding:10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.msg{min-height:1.2em;color:var(--accent);font-size:.9rem;margin-top:8px}
+
+/* Analytics */
+.panel{padding-top:22px}
+.total{display:flex;align-items:baseline;gap:10px;margin-bottom:18px}
+.total b{font:600 3rem/1 var(--serif)}
+.figs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.fig b{display:block;font:600 2rem/1.1 var(--serif)}
+.stack{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--line);margin-bottom:14px}
+.stack i{display:block;height:100%}
+.legend li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.legend i{width:12px;height:12px;border-radius:3px;flex:none}.legend b{margin-left:auto}
+
+/* Quiz */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.qmeta{display:flex;justify-content:space-between;color:var(--muted);font-size:.88rem;margin-bottom:12px}
+.question{font:600 1.3rem/1.3 var(--serif);margin:0 0 16px}
+.option{display:block;width:100%;text-align:left;padding:13px 14px;margin:0 0 10px;border-radius:8px;border:1px solid var(--line-strong);background:var(--surface)}
+.option:disabled{cursor:default}
+.option.right{border-color:var(--good);background:rgba(33,130,136,.12)}
+.option.wrong{border-color:var(--bad);background:rgba(194,64,47,.1)}
+.feedback{margin:6px 0 12px;font-weight:600}
+.next{width:100%;padding:13px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-weight:600;position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.card,.fig{box-shadow:0 1px 2px rgba(21,24,30,.05)}
+.gr{color:var(--ink);font-size:1rem;margin-bottom:22px}
+.gr h3{font:600 1.15rem/1.2 var(--serif);margin:0 0 8px}.gr p{margin:0 0 14px}
+.upload{display:inline-block;flex:none;cursor:pointer;text-align:center}
+#gr-out{margin-top:14px}#gr-out .legend li{font-size:.92rem}#gr-out details{margin-top:12px}#gr-out summary{cursor:pointer}
+</style></head><body><div class="wrap">
+<header><div><h1>Cláudia’s Home Library</h1><p id="sync" class="muted small" role="status"></p></div></header>
+<div class="tabs" role="tablist" id="tabs">
+ <button role="tab" id="t-books" aria-controls="books" aria-selected="true">Books</button>
+ <button role="tab" id="t-stats" aria-controls="stats" aria-selected="false">Analytics</button>
+ <button role="tab" id="t-quiz" aria-controls="quiz" aria-selected="false">Quiz</button>
+</div>
+<main>
+<section id="books" role="tabpanel" aria-labelledby="t-books">
+ <div class="bar">
+  <div class="search"><input id="q" type="search" placeholder="Search by title or author" aria-label="Search by title or author" autocomplete="off" enterkeyhint="search"><button id="add" class="btn primary add" hidden>Add book</button></div>
+  <div class="chips" id="rooms" role="group" aria-label="Room"></div>
+  <div class="chips sub" id="shelves" role="group" aria-label="Shelf number" hidden></div>
+ </div>
+ <div class="diagram" id="diagram" hidden></div>
+ <div class="meta"><span id="count" aria-live="polite"></span>
+  <div class="seg" role="group" aria-label="Order"><button data-order="az" aria-pressed="true">A to Z</button><button data-order="shelf" aria-pressed="false">On the shelf</button></div>
+ </div>
+ <ul id="list"></ul><p class="empty" id="empty" hidden></p>
+</section>
+<section id="stats" class="panel" role="tabpanel" aria-labelledby="t-stats" hidden></section>
+<section id="quiz" class="panel" role="tabpanel" aria-labelledby="t-quiz" hidden></section>
+</main>
+<footer id="foot" class="muted small" hidden>
+<div class="card gr" id="gr" hidden><h3>Import from Goodreads</h3>
+ <p>On Goodreads choose My Books, then Import and export, then Export Library. Upload the CSV file here and matching books will get their read status and star rating. The file is read on your device and is not stored.</p>
+ <label class="btn primary upload">Choose Goodreads file<input id="gr-file" type="file" accept=".csv,text/csv" hidden></label>
+ <div id="gr-out" role="status"></div></div>Changes are saved on this page and shared with everyone who opens it.<button id="export" class="linkbtn" hidden>Download a backup (CSV)</button></footer></div>
+<datalist id="dl-genre"></datalist><datalist id="dl-room"></datalist><datalist id="dl-case"></datalist>
+<dialog id="dlg" aria-labelledby="dlg-title"></dialog>
+<script>
+"use strict";
+/* ---------- Data ---------- */
+const DATA={"books": [["Anna Karenina", "Leo Tolstoy", "Classic", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 0], ["The Three Musketeers", "Alexandre Dumas", "Classic", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 1], ["One Hundred Years of Solitude", "Gabriel García Márquez", "Classic", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 2], ["East of Eden", "John Steinbeck", "Classic", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 3], ["The Long Valley", "John Steinbeck", "Classic", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 4], ["Of Mice and Men", "John Steinbeck", "Classic", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 5], ["Berlin Finale", "Heinz Rein", "Fiction", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 6], ["The Awakening", "Kate Chopin", "Classic", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 7], ["To Kill a Mockingbird", "Harper Lee", "Classic", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 8], ["Watership Down", "Richard Adams", "", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 9], ["Humboldt’s Gift", "Saul Bellow", "Classic", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 10], ["One Day in the Life of Ivan Denisovich", "Aleksandr Solzhenitsyn", "Classic", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 11], ["The Day of the Locust", "Nathanael West", "Classic", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 12], ["The Catcher in the Rye", "J.D. Salinger", "Classic", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 14], ["Fahrenheit 451", "Ray Bradbury", "Dystopian", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 15], ["Coming Up for Air", "George Orwell", "Classic", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 16], ["Down and Out in Paris and London", "George Orwell", "Non-Fiction", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 17], ["Burmese Days", "George Orwell", "Classic", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 18], ["Nineteen Eighty-Four", "George Orwell", "Dystopian", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 19], ["Animal Farm", "George Orwell", "Classic", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 20], ["Brave New World", "Aldous Huxley", "Dystopian", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 21], ["Slaughterhouse-Five", "Kurt Vonnegut", "Sci-Fi", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 22], ["The Machine Stops", "E.M. Forster", "Sci-Fi", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 23], ["Sleep Has His House", "Anna Kavan", "Fiction", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 24], ["Ice", "Anna Kavan", "Sci-Fi", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 25], ["The Man in the High Castle", "Philip K. Dick", "Sci-Fi", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 26], ["The Death of Grass", "John Christopher", "Dystopian", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 27], ["Pereira Maintains", "Antonio Tabucchi", "Fiction", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 28], ["Lord of the Flies", "William Golding", "Classic", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 29], ["Lost Horizon", "James Hilton", "Classic", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 30], ["We Have Always Lived in the Castle", "Shirley Jackson", "Classic", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 31], ["A Confederacy of Dunces", "John Kennedy Toole", "Classic", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 32], ["Around the World in Eighty Days", "Jules Verne", "Classic", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 33], ["The Third Man and The Fallen Idol", "Graham Greene", "Classic", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 34], ["Ape and Essence", "Aldous Huxley", "Dystopian", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 35], ["On the Beach", "Nevil Shute", "Dystopian", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 36], ["Island", "Aldous Huxley", "Fiction", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 37], ["The Trial", "Franz Kafka", "Classic", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 38], ["Parable of the Sower", "Octavia E. Butler", "Sci-Fi", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 39], ["I Who Have Never Known Men", "Jacqueline Harpman", "Dystopian", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 40], ["The Memoirs of a Survivor", "Doris Lessing", "Dystopian", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 41], ["The Grass Is Singing", "Doris Lessing", "Classic", "Living Room", "Bookcase A", 1, "", "", 0, "2026-11-16", 42], ["Sea of Tranquility", "Emily St. John Mandel", "Sci-Fi", "Living Room", "Bookcase A", 2, "", "", 0, "2026-11-16", 43], ["Station Eleven", "Emily St. John Mandel", "Sci-Fi", "Living Room", "Bookcase A", 2, "", "", 0, "2026-11-16", 44], ["Woman Alive", "Susan Ertz", "Dystopian", "Living Room", "Bookcase A", 2, "", "", 0, "2026-11-16", 45], ["Day of the Triffids", "John Wyndham", "Sci-Fi", "Living Room", "Bookcase A", 2, "", "", 0, "2026-11-16", 46], ["Chocky", "John Wyndham", "Sci-Fi", "Living Room", "Bookcase A", 2, "", "", 0, "2026-11-16", 47], ["The Chrysalids", "John Wyndham", "Sci-Fi", "Living Room", "Bookcase A", 2, "", "", 0, "2026-11-16", 48], ["Consider Her Ways and Others", "John Wyndham", "Sci-Fi", "Living Room", "Bookcase A", 2, "", "", 0, "2026-11-16", 49], ["The Seeds of Time", "John Wyndham", "Sci-Fi", "Living Room", "Bookcase A", 2, "", "", 0, "2026-11-16", 50], ["Trouble with Lichen", "John Wyndham", "Sci-Fi", "Living Room", "Bookcase A", 2, "", "", 0, "2026-11-16", 51], ["The Kraken Wakes", "John Wyndham", "Sci-Fi", "Living Room", "Bookcase A", 2, "", "", 0, "2026-11-16", 52], ["The Midwich Cuckoos", "John Wyndham", "Sci-Fi", "Living Room", "Bookcase A", 2, "", "", 0, "2026-11-16", 53], ["The Stars My Destination", "Alfred Bester", "Sci-Fi", "Living Room", "Bookcase A", 2, "", "", 0, "2026-11-16", 54], ["The Body Snatchers", "Jack Finney", "Sci-Fi", "Living Room", "Bookcase A", 2, "", "", 0, "2026-11-16", 55], ["Flowers for Algernon", "Daniel Keyes", "Sci-Fi", "Living Room", "Bookcase A", 2, "", "", 0, "2026-11-16", 56], ["Wool", "Hugh Howey", "Sci-Fi", "Living Room", "Bookcase A", 2, "", "", 0, "2026-11-16", 57], ["Shift", "Hugh Howey", "Sci-Fi", "Living Room", "Bookcase A", 2, "", "", 0, "2026-11-16", 58], ["Dust", "Hugh Howey", "Sci-Fi", "Living Room", "Bookcase A", 2, "", "", 0, "2026-11-16", 59], ["Grown Ups", "Marie Aubert", "Contemporary", "Living Room", "Bookcase A", 2, "", "", 0, "2026-11-16", 60], ["We Need to Talk About Kevin", "Lionel Shriver", "Contemporary", "Living Room", "Bookcase A", 2, "", "", 0, "2026-11-16", 61], ["Olive Kitteridge", "Elizabeth Strout", "Contemporary", "Living Room", "Bookcase A", 2, "", "", 0, "2026-11-16", 62], ["Oh William!", "Elizabeth Strout", "Contemporary", "Living Room", "Bookcase A", 2, "", "", 0, "2026-11-16", 63], ["House of Names", "Colm Tóibín", "Fiction", "Living Room", "Bookcase A", 2, "", "", 0, "2026-11-16", 64], ["The Wren, The Wren", "Anne Enright", "Contemporary", "Living Room", "Bookcase A", 2, "", "", 0, "2026-11-16", 65], ["The Radleys", "Matt Haig", "Fiction", "Living Room", "Bookcase A", 2, "", "", 0, "2026-11-16", 66], ["The Humans", "Matt Haig", "Fiction", "Living Room", "Bookcase A", 2, "", "", 0, "2026-11-16", 67], ["The Dark Room", "R.K. Narayan", "Fiction", "Living Room", "Bookcase A", 2, "", "", 0, "2026-11-16", 68], ["Time Shelter", "Georgi Gospodinov", "Contemporary", "Living Room", "Bookcase A", 2, "", "", 0, "2026-11-16", 69], ["Surfacing", "Margaret Atwood", "Fiction", "Living Room", "Bookcase A", 2, "", "", 0, "2026-11-16", 70], ["The Safekeep", "Yael van der Wouden", "Fiction", "Living Room", "Bookcase A", 2, "", "", 0, "2026-11-16", 71], ["Drive Your Plow Over the Bones of the Dead", "Olga Tokarczuk", "Mystery", "Living Room", "Bookcase A", 2, "", "", 0, "2026-11-16", 72], ["Lanark", "Alasdair Gray", "Fiction", "Living Room", "Bookcase A", 2, "", "", 0, "2026-11-16", 73], ["His Bloody Project", "Graeme Macrae Burnet", "Mystery", "Living Room", "Bookcase A", 2, "", "", 0, "2026-11-16", 74], ["Shuggie Bain", "Douglas Stuart", "Contemporary", "Living Room", "Bookcase A", 2, "", "", 0, "2026-11-16", 75], ["Small Things Like These", "Claire Keegan", "Contemporary", "Living Room", "Bookcase A", 2, "", "", 0, "2026-11-16", 76], ["Foster", "Claire Keegan", "Contemporary", "Living Room", "Bookcase A", 2, "", "", 0, "2026-11-16", 77], ["The Marriage Portrait", "Maggie O’Farrell", "Fiction", "Living Room", "Bookcase A", 2, "", "", 0, "2026-11-16", 78], ["The Vanishing Act of Esme Lennox", "Maggie O’Farrell", "Fiction", "Living Room", "Bookcase A", 2, "", "", 0, "2026-11-16", 79], ["Kim Jiyoung, Born 1982", "Cho Nam-joo", "Contemporary", "Living Room", "Bookcase A", 3, "", "", 0, "2026-11-16", 80], ["Diary of a Void", "Emi Yagi", "Contemporary", "Living Room", "Bookcase A", 3, "", "", 0, "2026-11-16", 81], ["Breasts and Eggs", "Mieko Kawakami", "Contemporary", "Living Room", "Bookcase A", 3, "", "", 0, "2026-11-16", 83], ["Heaven", "Mieko Kawakami", "Contemporary", "Living Room", "Bookcase A", 3, "", "", 0, "2026-11-16", 84], ["The Buried Giant", "Kazuo Ishiguro", "Fiction", "Living Room", "Bookcase A", 3, "", "", 0, "2026-11-16", 85], ["Klara and the Sun", "Kazuo Ishiguro", "Sci-Fi", "Living Room", "Bookcase A", 3, "", "", 0, "2026-11-16", 86], ["When We Were Orphans", "Kazuo Ishiguro", "Fiction", "Living Room", "Bookcase A", 3, "", "", 0, "2026-11-16", 87], ["Never Let Me Go", "Kazuo Ishiguro", "Dystopian", "Living Room", "Bookcase A", 3, "", "", 0, "2026-11-16", 88], ["No Longer Human", "Osamu Dazai", "Classic", "Living Room", "Bookcase A", 3, "", "", 0, "2026-11-16", 89], ["The Memory Police", "Yoko Ogawa", "Dystopian", "Living Room", "Bookcase A", 3, "", "", 0, "2026-11-16", 90], ["1Q84 (Books One and Two)", "Haruki Murakami", "Fiction", "Living Room", "Bookcase A", 3, "", "", 0, "2026-11-16", 91], ["1Q84 (Book Three)", "Haruki Murakami", "Fiction", "Living Room", "Bookcase A", 3, "", "Read", 0, "2026-11-16", 92], ["The Book of Form and Emptiness", "Ruth Ozeki", "Fiction", "Living Room", "Bookcase A", 3, "", "", 0, "2026-11-16", 93], ["Snow Country / Thousand Cranes", "Yasunari Kawabata", "Classic", "Living Room", "Bookcase A", 3, "", "", 0, "2026-11-16", 94], ["Convenience Store Woman", "Sayaka Murata", "Contemporary", "Living Room", "Bookcase A", 3, "", "", 0, "2026-11-16", 95], ["Human Acts", "Han Kang", "Contemporary", "Living Room", "Bookcase A", 3, "", "", 0, "2026-11-16", 96], ["The Vegetarian", "Han Kang", "Contemporary", "Living Room", "Bookcase A", 3, "", "", 0, "2026-11-16", 97], ["Dandelions", "Yasunari Kawabata", "Classic", "Living Room", "Bookcase A", 3, "", "", 0, "2026-11-16", 98], ["The Promise", "Damon Galgut", "Contemporary", "Living Room", "Bookcase A", 3, "", "", 0, "2026-11-16", 99], ["The Old Drift", "Namwali Serpell", "Fiction", "Living Room", "Bookcase A", 3, "", "", 0, "2026-11-16", 100], ["The Fortune Men", "Nadifa Mohamed", "Fiction", "Living Room", "Bookcase A", 3, "", "", 0, "2026-11-16", 101], ["White Teeth", "Zadie Smith", "Contemporary", "Living Room", "Bookcase A", 3, "", "", 0, "2026-11-16", 102], ["Americanah", "Chimamanda Ngozi Adichie", "Contemporary", "Living Room", "Bookcase A", 3, "", "", 0, "2026-11-16", 103], ["The Sellout", "Paul Beatty", "Contemporary", "Living Room", "Bookcase A", 3, "", "", 0, "2026-11-16", 104], ["The Bell Jar", "Sylvia Plath", "Classic", "Living Room", "Bookcase A", 3, "", "", 0, "2026-11-16", 105], ["Girl, Interrupted", "Susanna Kaysen", "Biography", "Living Room", "Bookcase A", 3, "", "", 0, "2026-11-16", 106], ["Orbital", "Samantha Harvey", "Contemporary", "Living Room", "Bookcase A", 3, "", "", 0, "2026-11-16", 107], ["Permafrost", "Eva Baltasar", "Contemporary", "Living Room", "Bookcase A", 3, "", "", 0, "2026-11-16", 108], ["Nothing Grows by Moonlight", "Torborg Nedreaas", "Fiction", "Living Room", "Bookcase A", 3, "", "", 0, "2026-11-16", 109], ["Perfection", "Vincenzo Latronico", "Contemporary", "Living Room", "Bookcase A", 3, "", "", 0, "2026-11-16", 110], ["Equilibrium", "Tonino Guerra", "Fiction", "Living Room", "Bookcase A", 3, "", "", 0, "2026-11-16", 112], ["Fundamentally", "Nussaibah Younis", "Contemporary", "Living Room", "Bookcase A", 3, "", "", 0, "2026-11-16", 113], ["Hello Beautiful", "Ann Napolitano", "Contemporary", "Living Room", "Bookcase A", 3, "", "", 0, "2026-11-16", 114], ["The Door", "Magda Szabó", "Fiction", "Living Room", "Bookcase A", 3, "", "", 0, "2026-11-16", 115], ["The Ultimate Hitchhiker’s Guide to the Galaxy", "Douglas Adams", "Sci-Fi", "Living Room", "Bookcase A", 4, "", "", 0, "2026-11-16", 116], ["Hag-Seed", "Margaret Atwood", "Fiction", "Living Room", "Bookcase A", 4, "", "", 0, "2026-11-16", 117], ["A Little Life", "Hanya Yanagihara", "Contemporary", "Living Room", "Bookcase A", 4, "", "", 0, "2026-11-16", 118], ["Any Human Heart", "William Boyd", "Fiction", "Living Room", "Bookcase A", 4, "", "", 0, "2026-11-16", 119], ["The Book of Disappearance", "Ibtisam Azem", "Fiction", "Living Room", "Bookcase A", 4, "", "", 0, "2026-11-16", 120], ["The Dutch House", "Ann Patchett", "Contemporary", "Living Room", "Bookcase A", 4, "", "", 0, "2026-11-16", 121], ["Tom Lake", "Ann Patchett", "Contemporary", "Living Room", "Bookcase A", 4, "", "", 0, "2026-11-16", 122], ["My Brilliant Friend", "Elena Ferrante", "Contemporary", "Living Room", "Bookcase A", 4, "", "", 0, "2026-11-16", 123], ["The Story of a New Name", "Elena Ferrante", "Contemporary", "Living Room", "Bookcase A", 4, "", "", 0, "2026-11-16", 124], ["Those Who Leave and Those Who Stay", "Elena Ferrante", "Contemporary", "Living Room", "Bookcase A", 4, "", "", 0, "2026-11-16", 125], ["The Story of the Lost Child", "Elena Ferrante", "Contemporary", "Living Room", "Bookcase A", 4, "", "", 0, "2026-11-16", 126], ["The Hare with Amber Eyes", "Edmund de Waal", "Biography", "Living Room", "Bookcase A", 4, "", "", 0, "2026-11-16", 127], ["The Inequality of Wealth", "Liam Byrne", "Non-Fiction", "Living Room", "Bookcase A", 4, "", "", 0, "2026-11-16", 128], ["Feral", "George Monbiot", "Non-Fiction", "Living Room", "Bookcase A", 4, "", "", 0, "2026-11-16", 129], ["Bunker", "Bradley Garrett", "Non-Fiction", "Living Room", "Bookcase A", 4, "", "", 0, "2026-11-16", 130], ["Just Send Me Word", "Orlando Figes", "History", "Living Room", "Bookcase A", 4, "", "", 0, "2026-11-16", 131], ["The Transgender Issue", "Shon Faye", "Non-Fiction", "Living Room", "Bookcase A", 4, "", "", 0, "2026-11-16", 132], ["Until the End of Time", "Brian Greene", "Science", "Living Room", "Bookcase A", 4, "", "", 0, "2026-11-16", 133], ["World Order", "Henry Kissinger", "History", "Living Room", "Bookcase A", 4, "", "", 0, "2026-11-16", 134], ["The Establishment", "Owen Jones", "Non-Fiction", "Living Room", "Bookcase A", 4, "", "", 0, "2026-11-16", 135], ["23 Things They Don’t Tell You About Capitalism", "Ha-Joon Chang", "Non-Fiction", "Living Room", "Bookcase A", 4, "", "", 0, "2026-11-16", 136], ["Nothing to Envy", "Barbara Demick", "Non-Fiction", "Living Room", "Bookcase A", 4, "", "", 0, "2026-11-16", 137], ["Eat the Buddha", "Barbara Demick", "Non-Fiction", "Living Room", "Bookcase A", 4, "", "", 0, "2026-11-16", 138], ["City of Lies", "Ramita Navai", "Non-Fiction", "Living Room", "Bookcase A", 4, "", "", 0, "2026-11-16", 139], ["Islands of Abandonment", "Cal Flyn", "Science", "Living Room", "Bookcase A", 4, "", "", 0, "2026-11-16", 140], ["Diary of a Young Naturalist", "Dara McAnulty", "Biography", "Living Room", "Bookcase A", 4, "", "", 0, "2026-11-16", 141], ["A Life on Our Planet", "David Attenborough", "Biography", "Living Room", "Bookcase A", 4, "", "", 0, "2026-11-16", 142], ["A Life Lived Remotely", "Siobhan McKeown", "", "Living Room", "Bookcase A", 4, "Author spelling uncertain from spine - please check", "", 0, "2026-11-16", 143], ["The Rise of the Ultra Runners", "Adharanand Finn", "Non-Fiction", "Living Room", "Bookcase A", 4, "", "", 0, "2026-11-16", 144], ["Born to Run", "Christopher McDougall", "Non-Fiction", "Living Room", "Bookcase A", 4, "", "", 0, "2026-11-16", 145], ["Easter in Disguise", "Liz Dodd", "", "Living Room", "Bookcase A", 4, "Lying flat on top of the books at the right end", "", 0, "2026-11-16", 146], ["Eviction", "Jessica Field", "Non-Fiction", "Living Room", "Bookcase A", 5, "Title/author from spine - please verify", "", 0, "2026-11-16", 148], ["Appointment in Arezzo", "Alan Taylor", "Biography", "Living Room", "Bookcase A", 5, "", "", 0, "2026-11-16", 149], ["A Is for Arsenic", "Kathryn Harkup", "Science", "Living Room", "Bookcase A", 5, "", "", 0, "2026-11-16", 150], ["Grunt", "Mary Roach", "Science", "Living Room", "Bookcase A", 5, "", "", 0, "2026-11-16", 151], ["All That Remains: A Life in Death", "Sue Black", "Science", "Living Room", "Bookcase A", 5, "", "", 0, "2026-11-16", 152], ["Written in Bone", "Sue Black", "Science", "Living Room", "Bookcase A", 5, "", "", 0, "2026-11-16", 153], ["A Minha Luta (Mein Kampf)", "Adolf Hitler", "History", "Living Room", "Bookcase A", 5, "Portuguese edition", "", 0, "2026-11-16", 154], ["Falling Leaves", "Adeline Yen Mah", "Biography", "Living Room", "Bookcase A", 5, "", "", 0, "2026-11-16", 155], ["Chernobyl Prayer", "Svetlana Alexievich", "History", "Living Room", "Bookcase A", 5, "", "", 0, "2026-11-16", 156], ["The Origins of the Second World War", "A.J.P. Taylor", "History", "Living Room", "Bookcase A", 5, "", "", 0, "2026-11-16", 157], ["Hiroshima", "John Hersey", "History", "Living Room", "Bookcase A", 5, "", "", 0, "2026-11-16", 158], ["The Ratline", "Philippe Sands", "History", "Living Room", "Bookcase A", 5, "", "", 0, "2026-11-16", 159], ["The Pianist", "Władysław Szpilman", "Biography", "Living Room", "Bookcase A", 5, "", "", 0, "2026-11-16", 160], ["Yellow-Star Houses: People, Houses, Fates", "", "History", "Living Room", "Bookcase A", 5, "Author not legible in photo", "", 0, "2026-11-16", 161], ["Language of War, Language of Peace", "Raja Shehadeh", "Non-Fiction", "Living Room", "Bookcase A", 5, "", "", 0, "2026-11-16", 162], ["V13", "Emmanuel Carrère", "Non-Fiction", "Living Room", "Bookcase A", 5, "", "", 0, "2026-11-16", 163], ["The Cuckoo’s Egg", "Clifford Stoll", "Non-Fiction", "Living Room", "Bookcase A", 5, "", "", 0, "2026-11-16", 164], ["A New Model of the Universe", "P.D. Ouspensky", "Non-Fiction", "Living Room", "Bookcase A", 5, "", "", 0, "2026-11-16", 165], ["In Search of the Miraculous", "P.D. Ouspensky", "Non-Fiction", "Living Room", "Bookcase A", 5, "", "", 0, "2026-11-16", 166], ["Who Will Tell My Story? A Gaza Diary", "", "Non-Fiction", "Living Room", "Bookcase A", 5, "Lying flat on top of the books; author not legible", "", 0, "2026-11-16", 167], ["Sapiens: A Brief History of Humankind", "Yuval Noah Harari", "History", "Living Room", "Bookcase A", 5, "", "", 0, "2026-11-16", 168], ["README.txt", "Chelsea Manning", "Biography", "Living Room", "Bookcase A", 5, "", "", 0, "2026-11-16", 169], ["We Are Bellingcat", "Eliot Higgins", "Non-Fiction", "Living Room", "Bookcase A", 5, "", "", 0, "2026-11-16", 170], ["A Feminist Theory of Violence", "Françoise Vergès", "Non-Fiction", "Living Room", "Bookcase A", 5, "", "", 0, "2026-11-16", 171], ["Our Bodies, Their Battlefield", "Christina Lamb", "History", "Living Room", "Bookcase A", 5, "", "", 0, "2026-11-16", 172], ["Why I’m No Longer Talking to White People About Race", "Reni Eddo-Lodge", "Non-Fiction", "Living Room", "Bookcase A", 5, "", "", 0, "2026-11-16", 173], ["So You’ve Been Publicly Shamed", "Jon Ronson", "Non-Fiction", "Living Room", "Bookcase A", 5, "", "", 0, "2026-11-16", 174], ["My House in Damascus", "Diana Darke", "Non-Fiction", "Living Room", "Bookcase A", 5, "", "", 0, "2026-11-16", 175], ["Eats, Shoots & Leaves", "Lynne Truss", "Non-Fiction", "Living Room", "Bookcase A", 5, "", "", 0, "2026-11-16", 176], ["History of the English Language", "", "History", "Living Room", "Bookcase A", 5, "Author not legible in photo", "", 0, "2026-11-16", 177], ["Walk Through Walls", "Marina Abramović", "Biography", "Living Room", "Bookcase A", 5, "", "", 0, "2026-11-16", 178], ["Ai Weiwei Speaks with Hans Ulrich Obrist", "Ai Weiwei", "Non-Fiction", "Living Room", "Bookcase A", 5, "", "", 0, "2026-11-16", 179], ["The Almanac: A Seasonal Guide to 2026", "Lia Leendertz", "Non-Fiction", "Living Room", "Bookcase A", 5, "", "", 0, "2026-11-16", 180], ["Sustrans’ Traffic-Free Cycle Rides", "Sustrans", "Other", "Living Room", "Bookcase A", 5, "Lying flat on top at the right end", "", 0, "2026-11-16", 181], ["Coolcanals Walks", "", "Other", "Living Room", "Bookcase A", 5, "Lying flat at the right end; title partly hidden - please verify", "", 0, "2026-11-16", 182], ["A Brief History of Time", "Stephen W. Hawking", "Science", "Living Room", "Bookcase A", 6, "", "", 0, "2026-11-16", 183], ["Ingrained", "Callum Robinson", "Non-Fiction", "Living Room", "Bookcase A", 6, "", "", 0, "2026-11-16", 184], ["Go Set a Watchman", "Harper Lee", "Fiction", "Living Room", "Bookcase A", 6, "", "", 0, "2026-11-16", 185], ["Independence or Union", "T.M. Devine", "History", "Living Room", "Bookcase A", 6, "", "", 0, "2026-11-16", 186], ["Patriot", "Alexei Navalny", "Biography", "Living Room", "Bookcase A", 6, "", "", 0, "2026-11-16", 187], ["Crack Climbing", "Pete Whittaker", "Non-Fiction", "Living Room", "Bookcase A", 6, "", "", 0, "2026-11-16", 188], ["How to Solve the Rubik’s Cube", "", "Other", "Living Room", "Bookcase A", 6, "", "", 0, "2026-11-16", 189], ["Blisters and Bliss", "Foster / Aitken / Dewitt", "Other", "Living Room", "Bookcase A", 6, "Author names partly cut off on spine - please check", "", 0, "2026-11-16", 190], ["Waiting for Godot", "Samuel Beckett", "Classic", "Living Room", "Bookcase A", 6, "", "", 0, "2026-11-16", 191], ["An Honest Trade", "", "History", "Living Room", "Bookcase A", 6, "Booksellers and bookselling in Scotland; author not legible", "", 0, "2026-11-16", 192], ["You Took the Part That Once Was My Heart", "", "", "Living Room", "Bookcase A", 6, "Author not legible in photo", "", 0, "2026-11-16", 193], ["Miracle in the Andes", "Nando Parrado", "Non-Fiction", "Living Room", "Bookcase A", 6, "", "", 0, "2026-11-16", 194], ["The White Spider", "Heinrich Harrer", "Non-Fiction", "Living Room", "Bookcase A", 6, "", "", 0, "2026-11-16", 195], ["Into Thin Air", "Jon Krakauer", "Non-Fiction", "Living Room", "Bookcase A", 6, "", "", 0, "2026-11-16", 196], ["Eiger Dreams", "Jon Krakauer", "Non-Fiction", "Living Room", "Bookcase A", 6, "", "", 0, "2026-11-16", 197], ["Captain Scott", "Ranulph Fiennes", "Biography", "Living Room", "Bookcase A", 6, "", "", 0, "2026-11-16", 198], ["The Worst Journey in the World", "Apsley Cherry-Garrard", "Non-Fiction", "Living Room", "Bookcase A", 6, "Title inferred from author on spine - please verify", "", 0, "2026-11-16", 199], ["Alive", "Piers Paul Read", "Non-Fiction", "Living Room", "Bookcase A", 6, "", "", 0, "2026-11-16", 200], ["South", "Ernest Shackleton", "Non-Fiction", "Living Room", "Bookcase A", 6, "", "", 0, "2026-11-16", 201], ["Into the Wild", "Jon Krakauer", "Non-Fiction", "Living Room", "Bookcase A", 6, "", "", 0, "2026-11-16", 202], ["Eiger Dreams", "Jon Krakauer", "Non-Fiction", "Living Room", "Bookcase A", 6, "Second copy", "", 0, "2026-11-16", 203], ["Zen and the Art of Motorcycle Maintenance", "Robert M. Pirsig", "Non-Fiction", "Living Room", "Bookcase A", 6, "Lying flat on top of the books", "", 0, "2026-11-16", 204], ["The Impossible Climb", "Mark Synnott", "Non-Fiction", "Living Room", "Bookcase A", 6, "", "", 0, "2026-11-16", 205], ["Between a Rock and a Hard Place", "Aron Ralston", "Biography", "Living Room", "Bookcase A", 6, "", "", 0, "2026-11-16", 206], ["Beyond Possible", "Nimsdai Purja", "Biography", "Living Room", "Bookcase A", 6, "", "", 0, "2026-11-16", 207], ["The Strange Last Voyage of Donald Crowhurst", "Nicholas Tomalin and Ron Hall", "Non-Fiction", "Living Room", "Bookcase A", 6, "", "", 0, "2026-11-16", 208], ["Sailing Alone Around the World", "Joshua Slocum", "Non-Fiction", "Living Room", "Bookcase A", 6, "", "", 0, "2026-11-16", 209], ["Leme", "Madalena Sá Fernandes", "", "Living Room", "Bookcase A", 6, "Portuguese", "", 0, "2026-11-16", 210], ["O Mundo em Que Vivi", "Ilse Losa", "", "Living Room", "Bookcase A", 6, "Portuguese", "", 0, "2026-11-16", 211], ["O Retorno", "Dulce Maria Cardoso", "Fiction", "Living Room", "Bookcase A", 6, "Portuguese", "", 0, "2026-11-16", 212], ["Pocket World in Figures (2021 Edition)", "The Economist", "Other", "Living Room", "Bookcase A", 6, "", "", 0, "2026-11-16", 213], ["How to Use Your Enemies", "Baltasar Gracián", "Classic", "Living Room", "Bookcase A", 6, "Penguin Little Black Classic no. 12", "", 0, "2026-11-16", 214], ["Travels in the Land of Serpents and Pearls", "Marco Polo", "Classic", "Living Room", "Bookcase A", 6, "Penguin Little Black Classic no. 16", "", 0, "2026-11-16", 215], ["The Madness of Cambyses", "Herodotus", "Classic", "Living Room", "Bookcase A", 6, "Penguin Little Black Classic no. 78", "", 0, "2026-11-16", 216], ["The Beautifull Cassandra", "Jane Austen", "Classic", "Living Room", "Bookcase A", 6, "Penguin Little Black Classic no. 33", "", 0, "2026-11-16", 217], ["The Figure in the Carpet", "Henry James", "Classic", "Living Room", "Bookcase A", 6, "Penguin Little Black Classic no. 49", "", 0, "2026-11-16", 218], ["It Was Snowing Butterflies", "Charles Darwin", "Classic", "Living Room", "Bookcase A", 6, "Penguin Little Black Classic no. 67", "", 0, "2026-11-16", 219], ["The Tell-Tale Heart", "Edgar Allan Poe", "Classic", "Living Room", "Bookcase A", 6, "Penguin Little Black Classic no. 31", "", 0, "2026-11-16", 220], ["The Meek One", "Fyodor Dostoyevsky", "Classic", "Living Room", "Bookcase A", 6, "Penguin Little Black Classic no. 44", "", 0, "2026-11-16", 221], ["The Book of Tea", "Kakuzo Okakura", "Classic", "Living Room", "Bookcase A", 6, "Penguin Little Black Classic no. 112", "", 0, "2026-11-16", 222], ["Circles of Hell", "Dante", "Classic", "Living Room", "Bookcase A", 6, "Penguin Little Black Classic no. 25", "", 0, "2026-11-16", 223], ["On Murder Considered as One of the Fine Arts", "Thomas De Quincey", "Classic", "Living Room", "Bookcase A", 6, "Penguin Little Black Classic no. 04", "", 0, "2026-11-16", 224], ["A Slip under the Microscope", "H.G. Wells", "Classic", "Living Room", "Bookcase A", 6, "Penguin Little Black Classic no. 77", "", 0, "2026-11-16", 225], ["I Have More Souls Than One", "Fernando Pessoa", "Classic", "Living Room", "Bookcase A", 6, "Penguin Modern", "", 0, "2026-11-16", 226], ["Howl", "Allen Ginsberg", "Classic", "Living Room", "Bookcase A", 6, "", "", 0, "2026-11-16", 227], ["Mount Analogue", "René Daumal", "Fiction", "Living Room", "Bookcase A", 6, "", "", 0, "2026-11-16", 228], ["A-Z of Crochet", "", "Crafts", "Office", "Bookcase E", 1, "Stack lying flat; author not on spine", "", 0, "2026-11-16", 229], ["100 Flowers to Knit & Crochet", "Lesley Stanfield", "Crafts", "Office", "Bookcase E", 1, "", "", 0, "2026-11-16", 230], ["Creative Mending", "Hikaru Noguchi", "Crafts", "Office", "Bookcase E", 1, "", "", 0, "2026-11-16", 231], ["Chunky Crochet", "Amanda Ljunggren", "Crafts", "Office", "Bookcase E", 1, "", "", 0, "2026-11-16", 232], ["Purls of Wisdom: The Book of Knitting", "Jenny Lord", "Crafts", "Office", "Bookcase E", 1, "", "", 0, "2026-11-16", 233], ["The Very Easy Guide to Fair Isle Knitting", "Lynne Watterson", "Crafts", "Office", "Bookcase E", 1, "", "", 0, "2026-11-16", 234], ["Crochet a Farm: 19 Cute-as-Can-Be Barnyard Creations", "Kreiner", "Crafts", "Office", "Bookcase E", 1, "Author’s first name not on spine", "", 0, "2026-11-16", 235], ["Crochet a Zoo: Fun Toys for Baby and You", "Kreiner", "Crafts", "Office", "Bookcase E", 1, "Author’s first name not on spine", "", 0, "2026-11-16", 236], ["Introduction to Simple Sewing Home Accessories", "", "Crafts", "Office", "Bookcase E", 1, "Igloo Books", "", 0, "2026-11-16", 237], ["Kawaii Crochet Project Book", "", "Crafts", "Office", "Bookcase E", 1, "", "", 0, "2026-11-16", 238], ["Edward’s Crochet Imaginarium", "Kerry Lord", "Crafts", "Office", "Bookcase E", 1, "", "", 0, "2026-11-16", 239], ["Astronomy For Dummies (2nd Edition)", "Stephen P. Maran", "Science", "Bedroom", "Bookcase C", 1, "", "", 0, "2026-11-16", 240], ["Gödel, Escher, Bach: An Eternal Golden Braid", "Douglas R. Hofstadter", "Science", "Bedroom", "Bookcase C", 1, "", "", 0, "2026-11-16", 241], ["The Tree of Knowledge", "Maturana & Varela", "Science", "Bedroom", "Bookcase C", 1, "", "", 0, "2026-11-16", 242], ["Art of the Pacific", "Anne D’Alleva", "Non-Fiction", "Bedroom", "Bookcase C", 1, "", "", 0, "2026-11-16", 243], ["Why We Make Things and Why It Matters: The Education of a Craftsman", "Peter Korn", "Non-Fiction", "Bedroom", "Bookcase C", 1, "", "", 0, "2026-11-16", 244], ["Collins Complete Guide to British Trees", "Paul Sterry", "Science", "Bedroom", "Bookcase C", 1, "", "", 0, "2026-11-16", 245], ["Breakfast of Champions", "Kurt Vonnegut", "Classic", "Bedroom", "Bookcase C", 1, "", "", 0, "2026-11-16", 246], ["The Case for Working with Your Hands", "Matthew Crawford", "Non-Fiction", "Bedroom", "Bookcase C", 1, "Full title: ...or Why Office Work Is Bad for Us and Fixing Things Feels Good", "", 0, "2026-11-16", 247], ["African Sculpture", "", "Non-Fiction", "Bedroom", "Bookcase C", 1, "Studio Vista/Dutton; author not on spine", "", 0, "2026-11-16", 248], ["Metamorphosis and Other Stories", "Franz Kafka", "Classic", "Bedroom", "Bookcase C", 1, "", "", 0, "2026-11-16", 249], ["Naked Lunch", "William Burroughs", "Classic", "Bedroom", "Bookcase C", 1, "Flamingo, 1962", "", 0, "2026-11-16", 250], ["Pataphysical Essays", "René Daumal", "Non-Fiction", "Bedroom", "Bookcase C", 1, "", "", 0, "2026-11-16", 251], ["Kent State: What Happened and Why", "James A. Michener", "History", "Bedroom", "Bookcase C", 1, "", "", 0, "2026-11-16", 252], ["Incidents in the Night", "David B.", "Graphic Novel", "Bedroom", "Bookcase C", 1, "Stacked flat; there is also one on bedroom shelf 4 - may be a second volume", "", 0, "2026-11-16", 253], ["Cycling Cultures", "Peter Cox", "Cycling", "Bedroom", "Bookcase C", 1, "Stacked flat", "", 0, "2026-11-16", 254], ["A Golden Age of Cycling", "Charles James Pope (ed. Shaun Sewell)", "Cycling", "Bedroom", "Bookcase C", 1, "Stacked flat", "", 0, "2026-11-16", 255], ["De Bicicleta: Antologia de Textos", "", "Cycling", "Bedroom", "Bookcase C", 1, "Stacked flat", "", 0, "2026-11-16", 256], ["On Your Bicycle", "James McGurn", "Cycling", "Bedroom", "Bookcase C", 1, "Stacked flat", "", 0, "2026-11-16", 257], ["Big Blue Book of Bicycle Repair (2nd Edition)", "C. Calvin Jones", "Cycling", "Bedroom", "Bookcase C", 1, "Stacked flat", "", 0, "2026-11-16", 258], ["The Bike Book (7th Edition): Complete Bicycle Maintenance", "", "Cycling", "Bedroom", "Bookcase C", 1, "Stacked flat; author not on spine", "", 0, "2026-11-16", 259], ["The Dancing Chain: History and Development of the Derailleur Bicycle", "Berto", "Cycling", "Bedroom", "Bookcase C", 1, "Stacked flat", "", 0, "2026-11-16", 260], ["Best 100 Mile Bike Routes", "Chris Sidwells", "Cycling", "Bedroom", "Bookcase C", 1, "Stacked flat", "", 0, "2026-11-16", 261], ["Archery: Steps to Success (Fourth Edition)", "Haywood & Lewis", "Other", "Bedroom", "Bookcase C", 2, "", "", 0, "2026-11-16", 262], ["Applied Linguistics and Materials Development", "Tomlinson", "Language Learning", "Bedroom", "Bookcase C", 2, "", "", 0, "2026-11-16", 263], ["Tim und Struppi: Die Zigarren des Pharaos", "Hergé", "Graphic Novel", "Bedroom", "Bookcase C", 2, "German edition of Tintin", "", 0, "2026-11-16", 264], ["The Usborne First Thousand Words in Portuguese", "Heather Amery & Stephen Cartwright", "Language Learning", "Bedroom", "Bookcase C", 2, "", "", 0, "2026-11-16", 265], ["Eyewitness Guides: Flag", "", "Non-Fiction", "Bedroom", "Bookcase C", 2, "DK; author not on spine", "", 0, "2026-11-16", 266], ["Practice Makes Perfect: Basic Portuguese", "Tyson-Ward", "Language Learning", "Bedroom", "Bookcase C", 2, "", "", 0, "2026-11-16", 267], ["Practice Makes Perfect: German Vocabulary (Second Edition)", "Swick", "Language Learning", "Bedroom", "Bookcase C", 2, "", "", 0, "2026-11-16", 268], ["Schritte international 2: Kursbuch + Arbeitsbuch", "", "Language Learning", "Bedroom", "Bookcase C", 2, "German coursebook (Hueber); spine partly legible", "", 0, "2026-11-16", 269], ["Menschen A2: Kursbuch", "", "Language Learning", "Bedroom", "Bookcase C", 2, "Hueber; spine partly legible", "", 0, "2026-11-16", 270], ["Menschen A2: Arbeitsbuch", "", "Language Learning", "Bedroom", "Bookcase C", 2, "Hueber; spine partly legible", "", 0, "2026-11-16", 271], ["Fit fürs Goethe-Zertifikat A2", "Gerbes / Werff", "Language Learning", "Bedroom", "Bookcase C", 2, "Hueber", "", 0, "2026-11-16", 272], ["Willkommen!", "Dinsel / Reimann", "Language Learning", "Bedroom", "Bookcase C", 2, "Spine partly legible", "", 0, "2026-11-16", 273], ["German Activity Book", "Coggle and Schenke", "Language Learning", "Bedroom", "Bookcase C", 2, "", "", 0, "2026-11-16", 274], ["Menschen B1.1: Kursbuch", "", "Language Learning", "Bedroom", "Bookcase C", 2, "Hueber; spine partly legible", "", 0, "2026-11-16", 275], ["Grammaire progressive du français: Intermédiaire (Nouvelle édition)", "", "Language Learning", "Bedroom", "Bookcase C", 2, "CLE International", "", 0, "2026-11-16", 276], ["Collins Easy Learning German Grammar & Practice", "", "Language Learning", "Bedroom", "Bookcase C", 2, "", "", 0, "2026-11-16", 277], ["O Cavaleiro da Dinamarca", "Sophia de Mello Breyner Andresen", "Fiction", "Bedroom", "Bookcase C", 2, "Portuguese", "", 0, "2026-11-16", 278], ["Portuguese Verbs & Essentials of Grammar", "Tyson-Ward", "Language Learning", "Bedroom", "Bookcase C", 2, "", "", 0, "2026-11-16", 279], ["Francês em 30 Dias", "", "Language Learning", "Bedroom", "Bookcase C", 2, "Spine partly hidden - please verify", "", 0, "2026-11-16", 280], ["Alemão em 30 Dias", "", "Language Learning", "Bedroom", "Bookcase C", 2, "", "", 0, "2026-11-16", 281], ["1000 českých slov pro cizince (Czech Words for Foreigners)", "Zuzana Bušínová, Pavla Poláchová, Charles du Parc", "Language Learning", "Bedroom", "Bookcase C", 2, "Illustrated dictionary and phrasebook", "", 0, "2026-11-16", 282], ["Dinosaurs: A Very Short Introduction", "David Norman", "Science", "Bedroom", "Bookcase C", 2, "Oxford", "", 0, "2026-11-16", 283], ["Short Stories in German for Beginners", "Olly Richards & Alex Rawlings", "Language Learning", "Bedroom", "Bookcase C", 2, "Teach Yourself", "", 0, "2026-11-16", 284], ["Tagebuch", "Anne Frank", "Classic", "Bedroom", "Bookcase C", 2, "German edition; has a library label", "", 0, "2026-11-16", 285], ["Collins Portuguese Dictionary (Pocket Edition)", "", "Language Learning", "Bedroom", "Bookcase C", 2, "", "", 0, "2026-11-16", 286], ["Lonely Planet Portuguese Phrasebook & Dictionary", "", "Language Learning", "Bedroom", "Bookcase C", 2, "", "", 0, "2026-11-16", 287], ["The Art of Tarot", "Liz Dean", "Other", "Bedroom", "Bookcase C", 2, "", "", 0, "2026-11-16", 288], ["Men of the Last Frontier", "Grey Owl", "Non-Fiction", "Bedroom", "Bookcase C", 3, "First word of title hard to read", "", 0, "2026-11-16", 289], ["High Adventure", "Edmund Hillary", "Non-Fiction", "Bedroom", "Bookcase C", 3, "", "", 0, "2026-11-16", 290], ["The Jungle Book", "Rudyard Kipling", "Classic", "Bedroom", "Bookcase C", 3, "Macmillan", "", 0, "2026-11-16", 291], ["From the Earth to the Moon", "Jules Verne", "Classic", "Bedroom", "Bookcase C", 3, "Ward Lock & Co", "", 0, "2026-11-16", 292], ["Twenty Thousand Leagues Under the Sea", "Jules Verne", "Classic", "Bedroom", "Bookcase C", 3, "Dean & Son", "", 0, "2026-11-16", 293], ["The Meaning and Philosophy of Numbers", "Leonard Bosman", "Classic", "Bedroom", "Bookcase C", 3, "", "", 0, "2026-11-16", 294], ["A Scots Anthology", "John W. Oliver and J.C. Smith", "Other", "Bedroom", "Bookcase C", 3, "Oliver & Boyd", "", 0, "2026-11-16", 295], ["Journey to the Centre of the Earth", "Jules Verne", "Classic", "Bedroom", "Bookcase C", 3, "", "", 0, "2026-11-16", 296], ["Round the World in Eighty Days", "Jules Verne", "Classic", "Bedroom", "Bookcase C", 3, "Collins Classics, old edition", "", 0, "2026-11-16", 297], ["The Lost World", "Arthur Conan Doyle", "Classic", "Bedroom", "Bookcase C", 3, "", "", 0, "2026-11-16", 298], ["The Arabian Nights", "Amy Steedman", "Classic", "Bedroom", "Bookcase C", 3, "", "", 0, "2026-11-16", 299], ["The Time Machine", "H.G. Wells", "Sci-Fi", "Bedroom", "Bookcase C", 3, "Heinemann", "", 0, "2026-11-16", 300], ["The Invisible Man", "H.G. Wells", "Sci-Fi", "Bedroom", "Bookcase C", 3, "Collins", "", 0, "2026-11-16", 301], ["Through the Looking Glass and what Alice Found There", "Lewis Carrol", "Classic", "Bedroom", "Bookcase C", 3, "", "", 0, "2026-11-16", 302], ["Seven Years in Tibet", "Heinrich Harrer", "Non-Fiction", "Bedroom", "Bookcase C", 3, "", "", 0, "2026-11-16", 303], ["Handbook of Wireless Telegraphy, 1938, Vol. II", "", "Other", "Bedroom", "Bookcase C", 3, "Lying flat at the left", "", 0, "2026-11-16", 304], ["The Crystalline State, Vol. I: A General Survey", "W.L. Bragg", "Science", "Bedroom", "Bookcase C", 3, "Lying flat at the right; title inferred from ’State’ and ’General Survey’ on spine - please verify", "", 0, "2026-11-16", 305], ["Machine Drawing and Design", "Abbott", "Other", "Bedroom", "Bookcase C", 3, "Lying flat at the right", "", 0, "2026-11-16", 306], ["When the Wind Blows", "Raymond Briggs", "Graphic Novel", "Bedroom", "Bookcase C", 4, "", "", 0, "2026-11-16", 307], ["Guide to Living Through the Impending Apocalypse", "First Dog on the Moon", "Graphic Novel", "Bedroom", "Bookcase C", 4, "", "", 0, "2026-11-16", 308], ["Tamara Drewe", "Posy Simmonds", "Graphic Novel", "Bedroom", "Bookcase C", 4, "", "", 0, "2026-11-16", 309], ["Zodiac", "Ai Weiwei", "Graphic Novel", "Bedroom", "Bookcase C", 4, "", "", 0, "2026-11-16", 310], ["It’s Lonely at the Centre of the Earth", "Zoe Thorogood", "Graphic Novel", "Bedroom", "Bookcase C", 4, "", "", 0, "2026-11-16", 311], ["The Emotional Load", "Emma (trans. Una Dimitrijevic)", "Graphic Novel", "Bedroom", "Bookcase C", 4, "", "", 0, "2026-11-16", 312], ["Incidents in the Night", "David B.", "Graphic Novel", "Bedroom", "Bookcase C", 4, "There is also one on bedroom shelf 1 - may be a second volume", "", 0, "2026-11-16", 313], ["Balada para Sophie", "Filipe Melo & Juan Cavia", "Graphic Novel", "Bedroom", "Bookcase C", 4, "Portuguese; in shrink-wrap", "", 0, "2026-11-16", 314], ["Acid Box", "Sara Kenney, James Devlin, Ria Grix, Emma Vieceli", "Graphic Novel", "Bedroom", "Bookcase C", 4, "", "", 0, "2026-11-16", 315], ["The Complete Maus", "Art Spiegelman", "Graphic Novel", "Bedroom", "Bookcase C", 4, "", "", 0, "2026-11-16", 316], ["They Called Us Enemy", "George Takei, Justin Eisinger, Steven Scott & Harmony Becker", "Graphic Novel", "Bedroom", "Bookcase C", 4, "", "", 0, "2026-11-16", 317], ["Pyongyang: A Journey in North Korea", "Guy Delisle", "Graphic Novel", "Bedroom", "Bookcase C", 4, "", "", 0, "2026-11-16", 318], ["Grass", "Keum Suk Gendry-Kim", "Graphic Novel", "Bedroom", "Bookcase C", 4, "", "", 0, "2026-11-16", 319], ["Woman, Life, Freedom", "", "Graphic Novel", "Bedroom", "Bookcase C", 4, "Editors not on spine", "", 0, "2026-11-16", 320], ["Persepolis 2", "Marjane Satrapi", "Graphic Novel", "Bedroom", "Bookcase C", 4, "", "", 0, "2026-11-16", 321], ["Persepolis", "Marjane Satrapi", "Graphic Novel", "Bedroom", "Bookcase C", 4, "", "", 0, "2026-11-16", 322], ["Chicken with Plums", "Marjane Satrapi", "Graphic Novel", "Bedroom", "Bookcase C", 4, "", "", 0, "2026-11-16", 323], ["Embroideries", "Marjane Satrapi", "Graphic Novel", "Bedroom", "Bookcase C", 4, "", "", 0, "2026-11-16", 324], ["American Born Chinese", "Gene Luen Yang", "Graphic Novel", "Bedroom", "Bookcase C", 4, "", "", 0, "2026-11-16", 325], ["Something Is Killing the Children, Vol. 1", "James Tynion IV & Werther Dell’Edera", "Graphic Novel", "Bedroom", "Bookcase C", 4, "", "", 0, "2026-11-16", 326], ["Something Is Killing the Children, Vol. 2", "James Tynion IV & Werther Dell’Edera", "Graphic Novel", "Bedroom", "Bookcase C", 4, "", "", 0, "2026-11-16", 327], ["Something Is Killing the Children, Vol. 3", "James Tynion IV & Werther Dell’Edera", "Graphic Novel", "Bedroom", "Bookcase C", 4, "", "", 0, "2026-11-16", 328], ["Something Is Killing the Children, Vol. 4", "James Tynion IV & Werther Dell’Edera", "Graphic Novel", "Bedroom", "Bookcase C", 4, "", "", 0, "2026-11-16", 329], ["Something Is Killing the Children, Vol. 5", "James Tynion IV & Werther Dell’Edera", "Graphic Novel", "Bedroom", "Bookcase C", 4, "", "", 0, "2026-11-16", 330], ["Something Is Killing the Children, Vol. 6", "James Tynion IV & Werther Dell’Edera", "Graphic Novel", "Bedroom", "Bookcase C", 4, "", "", 0, "2026-11-16", 331], ["Chew, Vol. 1", "John Layman & Rob Guillory", "Graphic Novel", "Bedroom", "Bookcase C", 4, "", "", 0, "2026-11-16", 332], ["Chew, Vol. 2", "John Layman & Rob Guillory", "Graphic Novel", "Bedroom", "Bookcase C", 4, "", "", 0, "2026-11-16", 333], ["Chew, Vol. 3", "John Layman & Rob Guillory", "Graphic Novel", "Bedroom", "Bookcase C", 4, "", "", 0, "2026-11-16", 334], ["Chew, Vol. 4", "John Layman & Rob Guillory", "Graphic Novel", "Bedroom", "Bookcase C", 4, "", "", 0, "2026-11-16", 335], ["Chew, Vol. 5", "John Layman & Rob Guillory", "Graphic Novel", "Bedroom", "Bookcase C", 4, "", "", 0, "2026-11-16", 336], ["Chew, Vol. 6", "John Layman & Rob Guillory", "Graphic Novel", "Bedroom", "Bookcase C", 4, "", "", 0, "2026-11-16", 337], ["Chew, Vol. 7", "John Layman & Rob Guillory", "Graphic Novel", "Bedroom", "Bookcase C", 4, "", "", 0, "2026-11-16", 338], ["Chew, Vol. 8", "John Layman & Rob Guillory", "Graphic Novel", "Bedroom", "Bookcase C", 4, "", "", 0, "2026-11-16", 339], ["Chew, Vol. 9", "John Layman & Rob Guillory", "Graphic Novel", "Bedroom", "Bookcase C", 4, "", "", 0, "2026-11-16", 340], ["Chew, Vol. 10", "John Layman & Rob Guillory", "Graphic Novel", "Bedroom", "Bookcase C", 4, "", "", 0, "2026-11-16", 341], ["Chew, Vol. 11", "John Layman & Rob Guillory", "Graphic Novel", "Bedroom", "Bookcase C", 4, "", "", 0, "2026-11-16", 342], ["Chew, Vol. 12", "John Layman & Rob Guillory", "Graphic Novel", "Bedroom", "Bookcase C", 4, "", "", 0, "2026-11-16", 343], ["Homage to Catalonia", "George Orwell", "Non-Fiction", "Living Room", "Bookcase A", "Sitting on top", "On top of the bookcase, in a stack", "", 0, "2026-11-16", 344], ["The Castle", "Franz Kafka", "Classic", "Living Room", "Bookcase A", "Sitting on top", "On top of the bookcase, in a stack", "", 0, "2026-11-16", 345], ["Why I Write", "George Orwell", "Non-Fiction", "Living Room", "Bookcase A", "Sitting on top", "On top of the bookcase, in a stack", "", 0, "2026-11-16", 346], ["The Finest Hotel in Kabul", "Lyse Doucet", "Non-Fiction", "Living Room", "Bookcase A", "Sitting on top", "On top of the bookcase, in a stack", "", 0, "2026-11-16", 347], ["The Netanyahus", "Joshua Cohen", "Fiction", "Living Room", "Bookcase A", "Sitting on top", "On top of the bookcase, in a stack", "", 0, "2026-11-16", 348], ["Brotherless Night", "V.V. Ganeshananthan", "Fiction", "Living Room", "Bookcase A", "Sitting on top", "On top of the bookcase, in a stack", "", 0, "2026-11-16", 349], ["Mother Mary Comes to Me", "Arundhati Roy", "Biography", "Living Room", "Bookcase A", "Sitting on top", "On top of the bookcase, in a stack", "", 0, "2026-11-16", 350], ["Just One More Hill: A Bikepacker’s Tales from the Trails", "Mike Raine", "Cycling", "Living Room", "Bookcase A", "Sitting on top", "On top of the bookcase, in a stack", "", 0, "2026-11-16", 351], ["May We Be Forgiven", "A.M. Homes", "Contemporary", "Living Room", "Bookcase A", "Sitting on top", "On top of the bookcase, in a stack", "", 0, "2026-11-16", 352], ["Private Rites", "Julia Armfield", "Contemporary", "Living Room", "Bookcase A", "Sitting on top", "On top of the bookcase, in a stack", "", 0, "2026-11-16", 353], ["Flesh", "David Szalay", "Contemporary", "Living Room", "Bookcase A", "Sitting on top", "On top of the bookcase, in a stack", "", 0, "2026-11-16", 354], ["The Three-Body Problem", "Cixin Liu", "Sci-Fi", "Living Room", "Bookcase A", "Sitting on top", "On top of the bookcase, in a stack", "", 0, "2026-11-16", 355], ["Demon Copperhead", "Barbara Kingsolver", "Contemporary", "Living Room", "Bookcase A", "Sitting on top", "On top of the bookcase, in a stack", "", 0, "2026-11-16", 356], ["The Graveyard Book", "Neil Gaiman", "Fantasy", "Living Room", "Bookcase A", "Sitting on top", "On top of the bookcase, in a stack", "", 0, "2026-11-16", 357], ["Led By Donkeys", "Led By Donkeys", "Non-Fiction", "Living Room", "Bookcase A", "Sitting on top", "On top of the bookcase, beside the donkey ornament", "", 0, "2026-11-16", 358]]};
+const TRIVIA=[["Nineteen Eighty-Four", "What number is the room where Winston Smith faces his worst fear?", "Room 101", "Room 13", "Room 237", "Room 7"], ["Animal Farm", "Which cart-horse lives by the motto “I will work harder”?", "Boxer", "Clover", "Snowball", "Benjamin"], ["Brave New World", "What is the name of the drug that keeps citizens content?", "Soma", "Ananda", "Lethe", "Elixir"], ["Fahrenheit 451", "What is Guy Montag’s job?", "Fireman", "Librarian", "Policeman", "Teacher"], ["Lord of the Flies", "What object do the boys use to call meetings?", "A conch shell", "A whistle", "A bell", "A drum"], ["Of Mice and Men", "Which animals does Lennie dream of tending?", "Rabbits", "Chickens", "Horses", "Pigs"], ["To Kill a Mockingbird", "What is Atticus Finch’s daughter nicknamed?", "Scout", "Jem", "Dill", "Boo"], ["The Catcher in the Rye", "What is the narrator’s name?", "Holden Caulfield", "Nick Carraway", "Jay Gatsby", "Sal Paradise"], ["One Hundred Years of Solitude", "What is the name of the town founded by José Arcadio Buendía?", "Macondo", "Comala", "Santa Teresa", "Yoknapatawpha"], ["Anna Karenina", "How does Anna Karenina die?", "She throws herself under a train", "Poison", "A duel", "Fever"], ["The Trial", "What is the protagonist’s name?", "Josef K.", "Gregor Samsa", "Georg Bendemann", "Karl Rossmann"], ["East of Eden", "Which Bible story does the novel echo?", "Cain and Abel", "Noah’s Ark", "David and Goliath", "Job"], ["Slaughterhouse-Five", "Which city’s bombing does the narrator witness?", "Dresden", "Hamburg", "Berlin", "Coventry"], ["The Bell Jar", "What is the narrator’s name?", "Esther Greenwood", "Esther Summerson", "Edna Pontellier", "Estella Havisham"], ["The Vegetarian", "Which prize did it win in 2016, shared with its translator?", "International Booker Prize", "Pulitzer Prize", "Women’s Prize for Fiction", "Costa Book Award"], ["Never Let Me Go", "What is the name of the boarding school?", "Hailsham", "Brookfield", "Thornfield", "Lowood"], ["Klara and the Sun", "What is Klara?", "An Artificial Friend", "A robot dog", "A nurse", "A teacher"], ["1Q84 (Books One and Two)", "Which classic novel does the title play on?", "Nineteen Eighty-Four", "Brave New World", "Fahrenheit 451", "We"], ["The Sellout", "In 2016 it became the first American novel to win which prize?", "Booker Prize", "Pulitzer Prize", "National Book Award", "Hugo Award"], ["Station Eleven", "What is the travelling troupe called?", "The Traveling Symphony", "The Wandering Players", "The Last Orchestra", "The Dawn Company"], ["Wool", "Where do the survivors live?", "In an underground silo", "On a space station", "In a flooded city", "On an island"], ["Flowers for Algernon", "What kind of animal is Algernon?", "A mouse", "A cat", "A rabbit", "A monkey"], ["Shuggie Bain", "Which prize did it win in 2020?", "Booker Prize", "Pulitzer Prize", "Women’s Prize for Fiction", "Costa Book Award"], ["Small Things Like These", "Which country is it set in?", "Ireland", "Scotland", "England", "Wales"], ["The Radleys", "What secret does the Radley family keep?", "They are vampires", "They are werewolves", "They are spies", "They are witches"], ["The Humans", "What is the narrator?", "An alien in human form", "A robot", "A ghost", "A time traveller"], ["Olive Kitteridge", "Which prize did it win in 2009?", "Pulitzer Prize for Fiction", "Booker Prize", "National Book Award", "Costa Book Award"], ["Time Shelter", "Which prize did it win in 2023?", "International Booker Prize", "Pulitzer Prize", "Prix Goncourt", "Costa Book Award"], ["The Complete Maus", "How are Jewish people depicted?", "As mice", "As cats", "As dogs", "As birds"], ["Persepolis", "Which country is Marjane Satrapi’s childhood home?", "Iran", "Iraq", "Lebanon", "Turkey"], ["Into Thin Air", "On which mountain does the 1996 disaster take place?", "Everest", "K2", "Denali", "Annapurna"], ["Into the Wild", "In which US state did Chris McCandless die?", "Alaska", "Montana", "Nevada", "Colorado"], ["Alive", "Whose plane crashed in the Andes in 1972?", "A Uruguayan rugby team", "A Chilean football team", "Argentine mountaineers", "A Peruvian choir"], ["Seven Years in Tibet", "Which city does Heinrich Harrer finally reach?", "Lhasa", "Kathmandu", "Darjeeling", "Shigatse"], ["The Time Machine", "What are the two future species of humanity called?", "Eloi and Morlocks", "Elves and Dwarves", "Martians and Selenites", "Houyhnhnms and Yahoos"], ["Twenty Thousand Leagues Under the Sea", "What is the name of Captain Nemo’s submarine?", "Nautilus", "Argo", "Poseidon", "Calypso"], ["Journey to the Centre of the Earth", "In which country do the travellers enter the volcano?", "Iceland", "Italy", "Norway", "Chile"], ["Round the World in Eighty Days", "Which gentleman makes the famous wager?", "Phileas Fogg", "Passepartout", "Inspector Fix", "Edmond Dantès"], ["Around the World in Eighty Days", "Which gentleman makes the famous wager?", "Phileas Fogg", "Passepartout", "Inspector Fix", "Edmond Dantès"], ["The Jungle Book", "Which animals raise Mowgli?", "Wolves", "Bears", "Monkeys", "Panthers"], ["Demon Copperhead", "Which Dickens novel does it reimagine?", "David Copperfield", "Oliver Twist", "Great Expectations", "Bleak House"], ["The Three-Body Problem", "Which award did it win in 2015?", "Hugo Award", "Nebula Award", "Booker Prize", "Arthur C. Clarke Award"], ["The Graveyard Book", "What is the main character’s nickname?", "Bod", "Tom", "Gus", "Nick"], ["Homage to Catalonia", "Which war does Orwell describe?", "The Spanish Civil War", "The First World War", "The Second World War", "The Russian Revolution"], ["Born to Run", "Which Mexican people are famed for their ultrarunning?", "The Tarahumara", "The Maya", "The Aztec", "The Zapotec"], ["Captain Scott", "Who beat Scott’s team to the South Pole?", "Roald Amundsen", "Ernest Shackleton", "Edmund Hillary", "Fridtjof Nansen"], ["South", "What was the name of Shackleton’s ship?", "Endurance", "Discovery", "Terra Nova", "Fram"], ["The Cuckoo's Egg", "What first tipped off Clifford Stoll to the hacker?", "A 75-cent accounting error", "A stolen laptop", "A strange phone call", "A virus"], ["Girl, Interrupted", "Which actress won an Oscar for the film version?", "Angelina Jolie", "Winona Ryder", "Brittany Murphy", "Whoopi Goldberg"], ["A Confederacy of Dunces", "Which city is it set in?", "New Orleans", "Chicago", "Atlanta", "Savannah"], ["The Three Musketeers", "Which young Gascon sets out to join them?", "D’Artagnan", "Cyrano", "Edmond Dantès", "Jean Valjean"]];
+const FIELDS=["t","a","g","r","c","s","n","st","rt","d"];   // title, author, genre, room, case, shelf, notes, status, rating, date
+const GENRES=["Fantasy","Sci-Fi","Classic","Fiction","Non-Fiction","Mystery","Thriller","Romance","Self-Help","Science","Dystopian","Contemporary","Biography","History","Other","Crafts","Language Learning","Graphic Novel","Cycling"];
+const STATUSES=[["","Not set"],["Read","Read"],["Reading","Reading"],["Unread","Unread"],["DNF","Did not finish"]];
+const ROUND_SIZE=20;
+/* How each bookcase is laid out, so a shelf number can be described in words. */
+const LAYOUT={   // cols: shelves per row; grid: shelf numbers in reading order; top: something sitting on top
+ "Living Room|Bookcase A":{cols:1,top:"Sitting on top",grid:[1,2,3,4,5,6],hint:{1:"topmost shelf",6:"bottom shelf"}},
+ "Bedroom|Bookcase C":{cols:2,grid:[1,3,2,4],hint:{1:"top left",2:"bottom left",3:"top right",4:"bottom right"}},
+ "Office|Bookcase E":{cols:1,grid:[1],hint:{1:"the only shelf"}}};
+
+/* ---------- Helpers ---------- */
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[\u2018\u2019]/g,"'");
+const isNum=v=>/^\d+$/.test(String(v));
+const niceDate=d=>{const x=new Date(d+"T00:00:00");return isNaN(x)?(d||"Not recorded"):x.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const plural=(n,w)=>n+" "+w+(n===1?"":"s");
+
+/* ---------- State ---------- */
+const base=DATA.books.map((row,i)=>Object.fromEntries([["i",i],["id",row[10]],...FIELDS.map((f,j)=>[f,row[j]])]));
+const triviaByTitle=new Map(TRIVIA.map(r=>[norm(r[0]),r]));
+const ui={query:"",room:null,group:null,order:"az"};
+let edits={},db=null,canEdit=true;
+let books=[],groups=[],groupIndex=new Map(),byId=new Map(),rooms=[],shelfCounts=new Map(),authors=[],genres=[];
+
+const baseIds=new Set(base.map(b=>b.id));
+/* Books added on the page exist only as saved edits; list them after the original ones. */
+const allBooks=()=>base.concat(Object.keys(edits).map(Number).filter(id=>!baseIds.has(id)).sort((x,y)=>x-y)
+ .map((id,n)=>({i:base.length+n,id,...Object.fromEntries(FIELDS.map(f=>[f,""])),...edits[id]})));
+
+/* Merge saved edits over the base list and derive everything the views need. */
+function rebuild(){
+ const seen=new Map();
+ books=allBooks().filter(b=>!(edits[b.id]&&edits[b.id].deleted)).map(b=>{   // deleted books are hidden
+  const o={...b,...edits[b.id]};
+  o.s=isNum(o.s)?+o.s:(o.s==="Top"?"Sitting on top":o.s||0);o.rt=+o.rt||0;
+  o.moved=o.r!==b.r||o.c!==b.c||o.s!==b.s;
+  o.key=o.r+"|"+o.c+"|"+o.s;
+  o.haystack=norm([o.t,o.a,o.g,o.n,o.st].join(" "));
+  o.sortKey=o.t==="Unknown title"?"\uffff":norm(o.t).replace(/^(the|a|an) /,"").replace(/^[^a-z0-9]+/,"");
+  o.pos=(seen.get(o.key)||0)+1;seen.set(o.key,o.pos);
+  return o});
+ byId=new Map(books.map(o=>[o.id,o]));
+ const shelfNo=k=>{const s=k.split("|")[2];return isNum(s)?+s:0};
+ groups=[...seen.keys()].sort((x,y)=>{const a=x.split("|"),b=y.split("|");return a[0].localeCompare(b[0])||a[1].localeCompare(b[1])||shelfNo(x)-shelfNo(y)});
+ groupIndex=new Map(groups.map((k,i)=>[k,i]));
+ rooms=[...new Set(books.map(b=>b.r).filter(Boolean))];
+ shelfCounts=new Map();books.forEach(b=>shelfCounts.set(b.key,(shelfCounts.get(b.key)||0)+1));
+ authors=[...new Set(books.map(b=>b.a).filter(Boolean))];
+ genres=[...new Set(books.map(b=>b.g).filter(Boolean))];
+ if(ui.room&&!rooms.includes(ui.room))ui.room=null;
+ if(ui.group&&!groupIndex.has(ui.group))ui.group=null;
+ const fill=(id,vals)=>{$(id).replaceChildren(...[...new Set(vals.filter(Boolean))].sort().map(v=>Object.assign(el("option"),{value:v})))};
+ fill("dl-genre",GENRES.concat(genres));fill("dl-room",books.map(b=>b.r));fill("dl-case",books.map(b=>b.c));
+ renderNav();renderList();renderStats()}
+
+/* Bright, clearly different shelf colours; dark text keeps them readable */
+const PALETTE=["#ff855d","#3cc4b7","#f4b942","#6eb7e8","#f48fb1","#3fbcf0","#4fd18b","#5a96f0","#ffd23f","#9bd6c1","#2fc4b2","#ffb88a"];
+const colour=k=>PALETTE[(groupIndex.get(k)||0)%PALETTE.length];
+const shelfName=s=>isNum(s)?"shelf "+s:String(s).toLowerCase();
+const capital=t=>t.charAt(0).toUpperCase()+t.slice(1);
+const shelfText=b=>{if(!isNum(b.s))return b.s||"Not set";const hint=((LAYOUT[b.r+"|"+b.c]||{}).hint||{})[b.s];return hint?b.s+" ("+hint+")":b.s+", counting from the top"};
+function spine(b){
+ const s=el("span","spine"),n=el("b",isNum(b.s)?"":"wide",isNum(b.s)?(b.s||"?"):"Top");
+ s.style.setProperty("--c",colour(b.key));s.append(n,el("small",null,"shelf"));return s}
+
+/* ---------- Books tab ---------- */
+const inferLayout=(room,name)=>{
+ const ss=groups.filter(k=>k.startsWith(room+"|"+name+"|")).map(k=>k.split("|")[2]);
+ return{cols:1,top:ss.find(x=>!isNum(x)),grid:ss.filter(isNum).map(Number).sort((x,y)=>x-y)}};
+
+/* One clickable bookcase: each shelf is a coloured block showing how many books it holds. */
+function bookcase(room,name){
+ const spec=LAYOUT[room+"|"+name]||inferLayout(room,name);
+ const shelfButton=s=>{
+  const key=room+"|"+name+"|"+s,n=shelfCounts.get(key)||0,b=el("button","shelf");
+  b.dataset.group=key;b.setAttribute("aria-pressed",key===ui.group);b.style.setProperty("--c",colour(key));
+  b.setAttribute("aria-label",capital(shelfName(s))+", "+plural(n,"book"));
+  b.append(el("b",null,isNum(s)?s:"Top"),el("span",null,plural(n,"book")));return b};
+ const frame=el("div","frame");frame.dataset.cols=spec.cols;frame.style.setProperty("--cols",spec.cols);
+ frame.append(...spec.grid.map(shelfButton));
+ const box=el("div","case");
+ if(spec.top){const t=shelfButton(spec.top);t.classList.add("topper");box.appendChild(t)}
+ box.append(frame,el("div","case-name",name));return box}
+
+function renderNav(){
+ const chip=(attr,value,label,on)=>{const c=el("button","chip",label);c.dataset[attr]=value||"";c.setAttribute("aria-pressed",on);return c};
+ $("rooms").replaceChildren(chip("room",null,"All rooms",!ui.room),
+  ...rooms.map(r=>chip("room",r,r+" ("+books.filter(b=>b.r===r).length+")",r===ui.room)));
+ $("shelves").hidden=$("diagram").hidden=!ui.room;
+ if(!ui.room)return;
+ const keys=groups.filter(k=>k.startsWith(ui.room+"|")),cases=[...new Set(keys.map(k=>k.split("|")[1]))];
+ $("shelves").replaceChildren(chip("group",null,"All shelves",!ui.group),...keys.map(k=>{
+  const p=k.split("|");return chip("group",k,(cases.length>1?p[1].replace(/^Bookcase /,"")+", ":"")+capital(shelfName(p[2])),k===ui.group)}));
+ $("diagram").replaceChildren(...cases.map(c=>bookcase(ui.room,c)))}
+
+function renderList(){
+ const words=norm(ui.query).split(/\s+/).filter(Boolean);
+ const found=books.filter(b=>(!ui.room||b.r===ui.room)&&(!ui.group||b.key===ui.group)&&words.every(w=>b.haystack.includes(w)));
+ found.sort(ui.order==="az"?(x,y)=>x.sortKey<y.sortKey?-1:x.sortKey>y.sortKey?1:0
+  :(x,y)=>groupIndex.get(x.key)-groupIndex.get(y.key)||x.i-y.i);
+ const counts=new Map();found.forEach(b=>counts.set(b.key,(counts.get(b.key)||0)+1));
+ const frag=document.createDocumentFragment();let last=null;
+ for(const b of found){
+  if(ui.order==="shelf"&&b.key!==last){last=b.key;frag.appendChild(el("li","group",b.r+", "+b.c+", "+shelfName(b.s)+" ("+counts.get(b.key)+")"))}
+  const li=el("li","row"),text=el("div");
+  li.dataset.id=b.id;li.tabIndex=0;li.setAttribute("role","button");
+  text.appendChild(el("div","title",b.t));
+  if(b.a)text.appendChild(el("div",null,b.a));
+  text.appendChild(el("div","muted small",[b.r,b.c].filter(Boolean).join(", ")));
+  if(b.st)text.appendChild(el("div","muted small",b.st+(b.rt?", "+b.rt+" of 5":"")));
+  li.append(spine(b),text);frag.appendChild(li)}
+ $("list").replaceChildren(frag);
+ $("count").textContent=(ui.query.trim()||ui.room||ui.group)?found.length+" of "+books.length+" books":books.length+" books";
+ const empty=$("empty");empty.hidden=found.length>0;
+ if(!found.length)empty.textContent="No books match \u201c"+ui.query.trim()+"\u201d. Try just a surname or fewer words."}
+
+/* ---------- Analytics tab ---------- */
+function renderStats(){
+ const total=books.length,count={Read:0,Reading:0,Unread:0,DNF:0,"":0};
+ books.forEach(b=>count[b.st in count?b.st:""]++);
+ const pct=n=>n>0&&n/total<.005?"<1%":Math.round(n/total*100)+"%";
+ const rows=[["Read","Read","#218288"],["Reading","Reading now","#c7a685"],["Unread","Unread","#ff6634"],["DNF","Did not finish","#9aa6a3"],["","Not recorded yet","var(--line)"]];
+ const head=el("div","total");head.append(el("b",null,total),el("span","muted",total===1?"book in the library":"books in the library"));
+ const figs=el("div","figs");
+ for(const k of ["Read","Unread"]){const f=el("div","fig");f.append(el("b",null,pct(count[k])),el("span","muted small",k+" ("+plural(count[k],"book")+")"));figs.appendChild(f)}
+ const bar=el("div","stack");bar.setAttribute("role","img");bar.setAttribute("aria-label",rows.map(r=>r[1]+" "+pct(count[r[0]])).join(", "));
+ const legend=el("ul","legend");
+ for(const [k,label,color] of rows){
+  if(count[k]){const seg=el("i");seg.style.cssText="width:"+count[k]/total*100+"%;background:"+color;bar.appendChild(seg)}
+  const li=el("li"),dot=el("i");dot.style.background=color;
+  li.append(dot,el("span",null,label),el("b",null,count[k]+" ("+pct(count[k])+")"));legend.appendChild(li)}
+ const parts=[head,figs,bar,legend];
+ $("stats").replaceChildren(...parts)}
+
+/* ---------- Details and editing ---------- */
+const dlg=$("dlg");
+function showBook(id,editing){
+ const b=byId.get(id);
+ const head=el("div","dhead"),title=el("div"),h=el("h2",null,b.t);h.id="dlg-title";title.appendChild(h);
+ if(b.a)title.appendChild(el("div",null,b.a));head.append(spine(b),title);
+ dlg.replaceChildren(head,editing?editForm(b):details(b))
+ if(!dlg.open)dlg.showModal()}
+
+function details(b){
+ const sameShelf=books.filter(o=>o.key===b.key).length;
+ const stars=b.rt?"\u2605".repeat(b.rt)+"\u2606".repeat(5-b.rt)+" ("+b.rt+" of 5)":"Not rated yet";
+ const rows=[["Genre",b.g||"Not set"],["Read status",b.st||"Not recorded yet"],["Rating",stars],["Room",b.r||"Not set"],["Bookcase",b.c||"Not set"],
+  ["Shelf",shelfText(b)],
+  ["Place on shelf",b.moved?"Not recorded":"About "+b.pos+" of "+sameShelf+" from the left"],["Date added",niceDate(b.d)],["Notes",b.n||"None"]];
+ const dl=el("dl");rows.forEach(([k,v])=>dl.append(el("dt",null,k),el("dd",null,v)));
+ const acts=el("div","acts");
+ if(db&&canEdit){const e=el("button","btn primary","Edit details");e.onclick=()=>showBook(b.id,true);acts.appendChild(e)}
+ const close=el("button","btn","Close");close.onclick=()=>dlg.close();acts.appendChild(close);
+ const wrap=el("div");wrap.append(dl,acts);return wrap}
+
+function editForm(b){
+ const field=(label,control)=>{const l=el("label","field");l.append(el("span",null,label),control);return l};
+ const input=(type,value,list)=>{const e=el("input");e.type=type;e.value=value==null?"":value;if(list)e.setAttribute("list",list);return e};
+ const select=(opts,value)=>{const e=el("select");opts.forEach(([v,t])=>e.appendChild(Object.assign(el("option",null,t),{value:v})));e.value=String(value);return e};
+ const pair=(x,y)=>{const g=el("div","pair");g.append(x,y);return g};
+ const f={t:input("text",b.t),a:input("text",b.a),g:input("text",b.g,"dl-genre"),r:input("text",b.r,"dl-room"),c:input("text",b.c,"dl-case"),
+  s:input("text",b.s||""),st:select(STATUSES,b.st),rt:select([[0,"Not rated"],...[1,2,3,4,5].map(n=>[n,n+(n===1?" star":" stars")])],b.rt),
+  d:input("date",/^\d{4}-\d\d-\d\d$/.test(b.d)?b.d:""),n:Object.assign(el("textarea"),{rows:3,value:b.n||""})};
+ const msg=el("div","msg");msg.setAttribute("role","status");
+ const save=el("button","btn primary",b.isNew?"Add book":"Save changes"),cancel=el("button","btn","Cancel");
+ cancel.onclick=()=>b.isNew?dlg.close():showBook(b.id);
+ save.onclick=async()=>{
+  if(b.isNew&&!f.t.value.trim()){msg.textContent="Please enter a title.";return}
+  const shelf=f.s.value.trim();
+  const rec={t:f.t.value.trim()||"Unknown title",a:f.a.value.trim(),g:f.g.value.trim(),r:f.r.value.trim(),c:f.c.value.trim(),
+   s:isNum(shelf)?+shelf:shelf,n:f.n.value.trim(),st:f.st.value,rt:+f.rt.value,d:f.d.value};
+  save.disabled=true;msg.textContent="Saving\u2026";
+  try{await db.collection("edits").doc("b"+b.id).set(rec);edits[b.id]=rec;rebuild();showBook(b.id)}
+  catch{save.disabled=false;msg.textContent="Couldn\u2019t save. You may have view-only access, or the connection dropped."}};
+ const BIN='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></svg>';
+ const del=el("button","bin");del.innerHTML=BIN;del.title="Delete book";del.setAttribute("aria-label","Delete book");let armed=false;
+ del.onclick=async()=>{
+  if(!armed){armed=true;del.classList.add("armed");del.setAttribute("aria-label","Tap again to confirm delete");msg.textContent="Tap the bin again to delete this book. Use this when it is sold or given away. It is removed for everyone.";return}
+  del.disabled=save.disabled=true;msg.textContent="Deleting\u2026";
+  const rec={...Object.fromEntries(FIELDS.map(f=>[f,b[f]])),deleted:true};
+  try{await db.collection("edits").doc("b"+b.id).set(rec);edits[b.id]=rec;rebuild();dlg.close()}
+  catch{armed=false;del.disabled=save.disabled=false;del.classList.remove("armed");del.setAttribute("aria-label","Delete book");msg.textContent="Couldn\u2019t delete. You may have view-only access, or the connection dropped."}};
+ const acts=el("div","acts");acts.append(save,cancel);
+ const form=el("div");
+ form.append(field("Title",f.t),field("Author",f.a),field("Genre",f.g),pair(field("Read status",f.st),field("Rating",f.rt)),field("Room",f.r),
+  pair(field("Bookcase",f.c),field("Shelf (a number, or \u201cSitting on top\u201d)",f.s)),field("Date added",f.d),field("Notes",f.n),acts,msg,...(b.isNew?[]:[del]));
+ return form}
+
+/* Add a book: the form opens blank, pre-filled with the room and shelf currently selected. */
+function showNew(){
+ const p=ui.group?ui.group.split("|"):[ui.room||"","",""];
+ const b={id:Date.now(),isNew:true,t:"",a:"",g:"",r:p[0],c:p[1],s:isNum(p[2])?+p[2]:p[2],n:"",st:"",rt:0,d:new Date().toISOString().slice(0,10)};
+ const h=el("h2",null,"Add a book"),head=el("div","dhead");h.id="dlg-title";head.appendChild(h);
+ dlg.replaceChildren(head,editForm(b));
+ if(!dlg.open)dlg.showModal()}
+
+/* ---------- Quiz tab ---------- */
+/* Unread books get "Who wrote...?"; books marked Read get trivia when we have it. */
+function makeQuestion(b){
+ const trivia=b.st==="Read"?triviaByTitle.get(norm(b.t)):null;
+ if(trivia)return{book:b,text:trivia[1],answer:trivia[2],options:shuffle(trivia.slice(2))};
+ const ask=(text,answer,pool)=>{const wrong=shuffle(pool.filter(v=>v!==answer)).slice(0,3);
+  return wrong.length>2?{book:b,text,answer,options:shuffle([answer,...wrong])}:null};
+ return (b.a&&ask("Who wrote \u201c"+b.t+"\u201d?",b.a,authors))||(b.g&&ask("Which genre is \u201c"+b.t+"\u201d filed under?",b.g,genres))||null}
+
+let round={questions:[],index:0,score:0};
+function startRound(){
+ const questions=[];
+ for(const b of shuffle(books)){
+  if(b.t==="Unknown title")continue;
+  const q=makeQuestion(b);if(q)questions.push(q);
+  if(questions.length===ROUND_SIZE)break}
+ round={questions,index:0,score:0};drawQuiz()}
+
+const verdict=r=>r===1?"Congratulations, you are officially a book worm!":r>=.9?"Brilliant! Almost a perfect round. You are a true book worm in the making.":
+ r>=.75?"Well read! You really know your shelves.":r>=.5?"Not bad! A few more chapters and you will be there.":
+ r>=.25?"Keep turning the pages. Your library still has plenty to teach you.":"Time to dust off the bookshelf. Have another go!";
+
+function drawQuiz(){
+ const n=round.questions.length,card=el("div","card");
+ if(!n){$("quiz").replaceChildren(el("p","empty","No questions available. Add some books on the Books tab and they will appear here."));return}
+ if(round.index>=n){
+  const again=el("button","next","Play again");again.onclick=startRound;
+  card.append(el("h2","question",round.score+"/"+n),el("p",null,verdict(round.score/n)),again);
+  $("quiz").replaceChildren(card);return}
+ const q=round.questions[round.index];
+ const meta=el("div","qmeta");meta.append(el("span",null,"Question "+(round.index+1)+" of "+n),el("span",null,"Score "+round.score));
+ const choices=el("div");choices.setAttribute("role","group");choices.setAttribute("aria-label","Answers");
+ const feedback=el("div","feedback");feedback.setAttribute("role","status");
+ const next=el("button","next",round.index===n-1?"See results":"Next question");
+ next.onclick=()=>{round.index++;drawQuiz();scrollTo(0,0)};
+ const buttons=q.options.map(text=>{
+  const b=el("button","option",text);b.dataset.value=text;
+  b.onclick=()=>{
+   buttons.forEach(x=>{x.disabled=true;if(x.dataset.value===q.answer){x.classList.add("right");x.textContent="\u2713 "+q.answer}});
+   if(text===q.answer){round.score++;feedback.textContent="Correct!"}
+   else{b.classList.add("wrong");b.textContent="\u2717 "+text;feedback.textContent="Not quite. The answer is "+q.answer+"."}
+   const book=q.book;feedback.append(" ("+book.t+", "+[book.r,book.c].filter(Boolean).join(", ")+")");
+   if(book.st!=="Read"&&triviaByTitle.has(norm(book.t)))feedback.append(" Mark it as Read to unlock a trivia question about this book.");
+   next.focus()};
+  choices.appendChild(b);return b});
+ card.append(meta,el("h2","question",q.text),choices,feedback,next);
+ $("quiz").replaceChildren(card)}
+
+/* ---------- Goodreads import ---------- */
+/* Matches Goodreads rows to catalogue books by title (and author), then updates read status and stars. */
+const SHELF_STATUS={"read":"Read","currently-reading":"Reading","to-read":"Unread","dnf":"DNF","did-not-finish":"DNF"};
+
+function parseCsv(text){
+ const rows=[];let row=[],cell="",quoted=false;text=text.replace(/^\uFEFF/,"");
+ for(let i=0;i<text.length;i++){const c=text[i];
+  if(quoted){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++}else quoted=false}else cell+=c}
+  else if(c==='"')quoted=true;
+  else if(c===","){row.push(cell);cell=""}
+  else if(c==="\n"||c==="\r"){if(c==="\r"&&text[i+1]==="\n")i++;row.push(cell);rows.push(row);row=[];cell=""}
+  else cell+=c}
+ if(cell!==""||row.length){row.push(cell);rows.push(row)}
+ return rows}
+
+const titleKey=t=>norm(t).replace(/\(.*?\)/g,"").split(":")[0].replace(/&/g,"and").replace(/[^a-z0-9]+/g," ").trim().replace(/^(the|a|an) /,"");
+const lastName=a=>norm(a).replace(/[^a-z\s]/g," ").trim().split(/\s+/).pop()||"";
+
+function planImport(rows){
+ const head=rows[0].map(h=>h.trim()),[cT,cA,cR,cS]=["Title","Author","My Rating","Exclusive Shelf"].map(n=>head.indexOf(n));
+ if(Math.min(cT,cA,cR,cS)<0)return null;
+ const byKey=new Map();
+ books.forEach(b=>{const k=titleKey(b.t);if(k&&b.t!=="Unknown title")byKey.set(k,[...(byKey.get(k)||[]),b])});
+ const authorOk=(b,a)=>!b.a||!a||norm(b.a).includes(lastName(a));
+ const plan={total:0,matched:0,same:0,changes:[],unmatched:[]};
+ for(const r of rows.slice(1)){
+  if(!r[cT])continue;plan.total++;
+  const k=titleKey(r[cT]);let hits=(byKey.get(k)||[]).filter(b=>authorOk(b,r[cA]));
+  if(!hits.length&&k.length>=6)hits=books.filter(b=>{const bk=titleKey(b.t);return bk.length>=6&&b.a&&(bk.startsWith(k)||k.startsWith(bk))&&authorOk(b,r[cA])});
+  if(!hits.length){plan.unmatched.push(r[cT]);continue}
+  const status=SHELF_STATUS[(r[cS]||"").trim().toLowerCase()],stars=+r[cR]||0;
+  for(const b of hits){
+   plan.matched++;
+   const st=status&&status!==b.st&&!(status==="Unread"&&b.st)?status:b.st,rt=stars&&stars!==b.rt?stars:b.rt;
+   if(st===b.st&&rt===b.rt)plan.same++;else plan.changes.push({b,st,rt})}}
+ return plan}
+
+function showImportPlan(plan){
+ const out=$("gr-out");out.replaceChildren();
+ if(!plan){out.textContent="That doesn\u2019t look like a Goodreads export. Please upload the CSV from Export Library on Goodreads.";return}
+ const n=plan.changes.length;
+ out.append(el("p",null,plural(plan.total,"book")+" in the Goodreads file. "+plan.matched+" match your catalogue ("+n+" will change, "+plan.same+" already up to date). "+plan.unmatched.length+" aren\u2019t in the catalogue."));
+ if(n){
+  const list=el("ul","legend");
+  plan.changes.slice(0,8).forEach(c=>{const li=el("li");li.append(el("span",null,c.b.t),el("b",null,(c.st||"Not set")+(c.rt?", "+c.rt+" of 5":"")));list.appendChild(li)});
+  out.appendChild(list);
+  if(n>8)out.appendChild(el("p","muted small","\u2026and "+(n-8)+" more."));
+  const go=el("button","btn primary","Apply "+plural(n,"update")),no=el("button","btn","Cancel"),acts=el("div","acts");
+  acts.append(go,no);out.appendChild(acts);
+  no.onclick=()=>out.replaceChildren();
+  go.onclick=async()=>{
+   go.disabled=no.disabled=true;let done=0;
+   try{
+    for(let i=0;i<n;i+=10){
+     await Promise.all(plan.changes.slice(i,i+10).map(async c=>{
+      const rec={...Object.fromEntries(FIELDS.map(f=>[f,c.b[f]])),st:c.st,rt:c.rt};
+      await db.collection("edits").doc("b"+c.b.id).set(rec);edits[c.b.id]=rec;done++}));
+     go.textContent="Updating\u2026 "+done+" of "+n}
+    rebuild();out.replaceChildren(el("p",null,"Done. "+plural(done,"book")+" updated."))}
+   catch{rebuild();out.replaceChildren(el("p",null,"Updated "+done+" of "+n+" books, then something went wrong. Upload the file again to finish."))}}}
+ if(plan.unmatched.length){
+  const d=el("details"),ul=el("ul","legend");d.appendChild(el("summary",null,"Not found in the catalogue"));
+  plan.unmatched.slice(0,30).forEach(t=>{const li=el("li");li.appendChild(el("span",null,t));ul.appendChild(li)});
+  d.appendChild(ul);if(plan.unmatched.length>30)d.appendChild(el("p","muted small","\u2026and "+(plan.unmatched.length-30)+" more."));
+  out.appendChild(d)}}
+
+$("gr-file").addEventListener("change",async e=>{
+ const file=e.target.files[0];e.target.value="";if(!file)return;
+ $("gr-out").textContent="Reading the file\u2026";
+ try{showImportPlan(planImport(parseCsv(await file.text())))}
+ catch{$("gr-out").textContent="Couldn\u2019t read that file. Please upload the CSV from Export Library on Goodreads."}});
+
+/* ---------- Backup export ---------- */
+const CSV_COLUMNS=[["Title","t"],["Author","a"],["Genre","g"],["Read status","st"],["Star rating","rt"],["Date added","d"],["Room","r"],["Bookcase","c"],["Shelf","s"],["Notes","n"]];
+function toCsv(){
+ const cell=v=>{v=v==null||v===0?"":String(v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ const ordered=books.slice().sort((x,y)=>groupIndex.get(x.key)-groupIndex.get(y.key)||x.i-y.i);
+ const rows=[CSV_COLUMNS.map(c=>c[0]),...ordered.map(b=>CSV_COLUMNS.map(c=>b[c[1]]))];
+ return "\uFEFF"+rows.map(r=>r.map(cell).join(",")).join("\r\n")}
+
+/* ---------- Wiring ---------- */
+function showTab(name){
+ for(const t of document.querySelectorAll("#tabs [role=tab]")){
+  const on=t.id==="t-"+name;t.setAttribute("aria-selected",on);$(t.getAttribute("aria-controls")).hidden=!on}
+ $("foot").hidden=name!=="stats";
+ if(name==="quiz")startRound();
+ scrollTo(0,0)}
+$("tabs").addEventListener("click",e=>{const t=e.target.closest("[role=tab]");if(t)showTab(t.id.slice(2))});
+$("q").addEventListener("input",e=>{ui.query=e.target.value;renderList()});
+$("rooms").addEventListener("click",e=>{const c=e.target.closest(".chip");if(c){ui.room=c.dataset.room||null;ui.group=null;renderNav();renderList()}});
+const pickShelf=e=>{
+ const c=e.target.closest("[data-group]");if(!c)return;
+ const key=c.dataset.group;ui.group=key&&key!==ui.group?key:null;renderNav();renderList();
+ if(c.classList.contains("shelf")||c.closest("#diagram"))
+  document.querySelector(".meta").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})};
+$("shelves").addEventListener("click",pickShelf);$("diagram").addEventListener("click",pickShelf);
+document.querySelector(".seg").addEventListener("click",e=>{
+ const b=e.target.closest("[data-order]");if(!b)return;ui.order=b.dataset.order;
+ document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderList()});
+$("list").addEventListener("click",e=>{const r=e.target.closest(".row");if(r)showBook(+r.dataset.id)});
+$("list").addEventListener("keydown",e=>{const r=e.target.closest(".row");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();showBook(+r.dataset.id)}});
+dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
+$("add").onclick=showNew;
+
+rebuild();
+
+/* Saved edits live in the page's shared database; the list above works without it. */
+(async()=>{try{
+ if(!window.claude)return;
+ const user=await claude.use("user");db=await claude.use("db");
+ if(!db)return;
+ if(user&&user.can("data.write")===false)canEdit=false;
+ $("add").hidden=!canEdit;$("gr").hidden=!canEdit;
+ const slow=setTimeout(()=>$("sync").textContent="Saved changes can\u2019t be reached yet, so the list may be out of date.",10000);
+ db.collection("edits").onSnapshot(snap=>{
+  clearTimeout(slow);$("sync").textContent="";edits={};
+  snap.docs.forEach(d=>{edits[+d.id.slice(1)]=d.data()});rebuild()},
+  ()=>{clearTimeout(slow);$("sync").textContent="Couldn\u2019t load saved changes."});
+}catch{}})();
+(async()=>{try{
+ const files=window.claude&&await claude.use("downloads");if(!files)return;
+ const button=$("export");button.hidden=false;
+ button.onclick=async()=>{try{await files.save({filename:"home-library-"+new Date().toISOString().slice(0,10)+".csv",data:toCsv()})}
+  catch(e){if(!e||e.code!=="declined")$("sync").textContent="Couldn\u2019t save the backup. Please try again."}}
+}catch{}})();
+</script></body></html>
