@@ -295,7 +295,7 @@
 {"id":297,"t":"Round the World in Eighty Days","a":"Jules Verne","g":"Classic","r":"Bedroom","c":"Bookcase C","s":3,"n":"Collins Classics, old edition","st":"","rt":0,"d":"2026-11-16","p":1},
 {"id":298,"t":"The Lost World","a":"Arthur Conan Doyle","g":"Classic","r":"Bedroom","c":"Bookcase C","s":3,"n":"","st":"","rt":0,"d":"2026-11-16","p":1},
 {"id":299,"t":"The Arabian Nights","a":"Amy Steedman","g":"Classic","r":"Bedroom","c":"Bookcase C","s":3,"n":"","st":"","rt":0,"d":"2026-11-16","p":1},
-{"id":300,"t":"The Time Machine","a":"H.G. Wells","g":"Sci-Fi","r":"Bedroom","c":"Bookcase C","s":3,"n":"Heinemann","st":"","rt":0,"d":"2026-11-16","p":1},
+{"id":300,"t":"The Time Machine","a":"H.G. Wells","g":"Sci-Fi","r":"Bedroom","c":"Bookcase C","s":3,"n":"Heinemann","st":"Read","rt":0,"d":"2026-11-16","p":1},
 {"id":301,"t":"The Invisible Man","a":"H.G. Wells","g":"Sci-Fi","r":"Bedroom","c":"Bookcase C","s":3,"n":"Collins","st":"Read","rt":0,"d":"2026-11-16","p":1},
 {"id":302,"t":"Through the Looking Glass and what Alice Found There","a":"Lewis Carroll","g":"Classic","r":"Bedroom","c":"Bookcase C","s":3,"n":"","st":"","rt":0,"d":"2026-11-16","p":1},
 {"id":303,"t":"Seven Years in Tibet","a":"Heinrich Harrer","g":"Non-Fiction","r":"Bedroom","c":"Bookcase C","s":3,"n":"","st":"","rt":0,"d":"2026-11-16","p":1},
