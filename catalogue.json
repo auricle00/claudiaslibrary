@@ -354,5 +354,6 @@
 {"id":356,"t":"Demon Copperhead","a":"Barbara Kingsolver","g":"Contemporary","r":"Living Room","c":"Bookcase A","s":"Sitting on top","n":"On top of the bookcase, in a stack","st":"","rt":0,"d":"2026-11-16","p":1},
 {"id":357,"t":"The Graveyard Book","a":"Neil Gaiman","g":"Fantasy","r":"Living Room","c":"Bookcase A","s":"Sitting on top","n":"On top of the bookcase, in a stack","st":"","rt":0,"d":"2026-11-16","p":1},
 {"id":358,"t":"Led By Donkeys","a":"Led By Donkeys","g":"Non-Fiction","r":"Living Room","c":"Bookcase A","s":"Sitting on top","n":"On top of the bookcase, beside the donkey ornament","st":"Read","rt":0,"d":"2026-11-16","p":1},
-{"id":359,"t":"Thr Left Hand of Darkness","a":"Ursula Le Guin","g":"Sci-Fi","r":"Living Room","c":"Bookcase A","s":2,"n":"","st":"Read","rt":0,"d":"2026-12-14","p":0}
+{"id":359,"t":"Thr Left Hand of Darkness","a":"Ursula Le Guin","g":"Sci-Fi","r":"Living Room","c":"Bookcase A","s":2,"n":"","st":"Read","rt":0,"d":"2026-12-14","p":0},
+{"id":360,"t":"Wide Sargasso Sea","a":"Jean Rhys","g":"Classic","r":"Living Room","c":"Bookcase A","s":1,"n":"","st":"Read","rt":0,"d":"2026-12-14","p":0}
 ]
