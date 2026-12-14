@@ -21,7 +21,7 @@
 {"id":20,"t":"Animal Farm","a":"George Orwell","g":"Classic","r":"Living Room","c":"Bookcase A","s":1,"n":"","st":"Read","rt":0,"d":"2026-11-16","p":1},
 {"id":21,"t":"Brave New World","a":"Aldous Huxley","g":"Dystopian","r":"Living Room","c":"Bookcase A","s":1,"n":"","st":"Read","rt":0,"d":"2026-11-16","p":1},
 {"id":22,"t":"Slaughterhouse-Five","a":"Kurt Vonnegut","g":"Sci-Fi","r":"Living Room","c":"Bookcase A","s":1,"n":"","st":"","rt":0,"d":"2026-11-16","p":1},
-{"id":23,"t":"The Machine Stops","a":"E.M. Forster","g":"Sci-Fi","r":"Living Room","c":"Bookcase A","s":1,"n":"","st":"","rt":0,"d":"2026-11-16","p":1},
+{"id":23,"t":"The Machine Stops","a":"E.M. Forster","g":"Sci-Fi","r":"Living Room","c":"Bookcase A","s":1,"n":"","st":"Read","rt":0,"d":"2026-11-16","p":1},
 {"id":24,"t":"Sleep Has His House","a":"Anna Kavan","g":"Fiction","r":"Living Room","c":"Bookcase A","s":1,"n":"","st":"","rt":0,"d":"2026-11-16","p":1},
 {"id":25,"t":"Ice","a":"Anna Kavan","g":"Sci-Fi","r":"Living Room","c":"Bookcase A","s":1,"n":"","st":"Read","rt":0,"d":"2026-11-16","p":1},
 {"id":26,"t":"The Man in the High Castle","a":"Philip K. Dick","g":"Sci-Fi","r":"Living Room","c":"Bookcase A","s":1,"n":"","st":"","rt":0,"d":"2026-11-16","p":1},
